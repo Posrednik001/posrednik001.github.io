@@ -248,13 +248,54 @@
     }
     .place-photo-wrap { padding: 0 35px; }
     .place-photo { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 12px; display: block; background: #e2e8f0; }
+       /* Липкая панель быстрых якорей в окне локаций */
+    .places-sticky-nav {
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      padding: 10px 25px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex; gap: 8px; overflow-x: auto;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .places-sticky-nav::-webkit-scrollbar { display: none; }
+    .place-anchor-chip {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 20px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc;
+      color: #18353d; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .place-anchor-chip:hover { border-color: #18353d; background: #eef2f5; }
+    .place-anchor-chip.active {
+      background: #18353d; border-color: #18353d; color: #ffffff;
+    }
+    .place-item { scroll-margin-top: 56px; }
+
+    /* Сворачивание длинных описаний */
     .place-desc {
-    padding: 30px 35px 20px;
-    font-size: 14.5px;
-    line-height: 1.5;
-    color: #334155;
-    text-align: justify;
-     }
+      padding: 22px 35px 8px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #334155;
+      text-align: justify;
+    }
+    .place-desc.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    .desc-toggle-wrap { padding: 6px 35px 16px; }
+    .desc-toggle-btn {
+      background: none; border: none; padding: 0;
+      color: #18353d; font-size: 13.5px; font-weight: 700;
+      border-bottom: 1.5px dashed #18353d;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .desc-toggle-btn:hover { opacity: 0.75; }
     .place-hours { padding: 0 25px 16px; font-size: 13.5px; font-weight: 600; color: #18353d; }
 
     .place-actions { padding: 0 25px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -511,6 +552,7 @@
       <div class="modal-header-pad">
         <h2>Локации</h2>
       </div>
+      <div class="places-sticky-nav" id="places-sticky-nav"></div>
 
 <!-------------------------------- Карточки мест ----------------------------------->
 
@@ -1855,7 +1897,81 @@ function getDomPlaces() {
       openTreeCamera(spotId);
     }
 
+    function initPlacesEnhancements() {
+      const modal = document.getElementById('modal-places');
+      const nav = document.getElementById('places-sticky-nav');
+      const cards = Array.from(document.querySelectorAll('#modal-places .place-item'));
+      if (!modal || !nav || cards.length === 0) return;
+
+      nav.innerHTML = cards.map(card => {
+        const numEl = card.querySelector('.place-num-circle');
+        const spans = card.querySelectorAll('.place-title span');
+        const num = numEl ? numEl.textContent.trim() : '';
+        const title = spans.length > 1 ? spans[1].textContent.trim() : '';
+        return `<button type="button" class="place-anchor-chip" data-target="${card.id}">${num}. ${title}</button>`;
+      }).join('');
+
+      const chips = Array.from(nav.querySelectorAll('.place-anchor-chip'));
+
+      chips.forEach(chip => {
+        chip.onclick = () => {
+          const target = document.getElementById(chip.dataset.target);
+          if (!target) return;
+          chips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      });
+
+      const updateActiveChipOnScroll = () => {
+        const navBottom = nav.getBoundingClientRect().bottom;
+        let currentId = cards[0].id;
+        for (const card of cards) {
+          if (card.getBoundingClientRect().top <= navBottom + 40) {
+            currentId = card.id;
+          }
+        }
+        chips.forEach(c => {
+          const isAct = c.dataset.target === currentId;
+          if (isAct && !c.classList.contains('active')) {
+            c.classList.add('active');
+            c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          } else if (!isAct) {
+            c.classList.remove('active');
+          }
+        });
+      };
+
+      modal.addEventListener('scroll', updateActiveChipOnScroll, { passive: true });
+      if (chips[0]) chips[0].classList.add('active');
+
+      cards.forEach(card => {
+        const desc = card.querySelector('.place-desc');
+        if (!desc) return;
+        const plainLen = desc.textContent.trim().length;
+        if (plainLen <= 210) {
+          desc.style.paddingBottom = '18px';
+          return;
+        }
+        desc.classList.add('collapsed');
+        const wrap = document.createElement('div');
+        wrap.className = 'desc-toggle-wrap';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'desc-toggle-btn';
+        btn.textContent = 'Читать полностью ▾';
+        btn.onclick = () => {
+          const isCollapsed = desc.classList.toggle('collapsed');
+          btn.textContent = isCollapsed ? 'Читать полностью ▾' : 'Свернуть ▴';
+        };
+        wrap.appendChild(btn);
+        desc.insertAdjacentElement('afterend', wrap);
+      });
+    }
+
     initPlayerId();
+    initPlacesEnhancements();
     getDomPlaces().forEach(p => {
       treeShownCount[String(p.id)] = 3;
       fetchTreePhotos(String(p.id));
