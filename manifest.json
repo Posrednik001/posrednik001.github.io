@@ -1,0 +1,24 @@
+{
+  "id": "/newyear-2027",
+  "name": "С Новым годом, Омск!",
+  "short_name": "Новый год Омск",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#18353d",
+  "theme_color": "#18353d",
+  "icons": [
+    {
+      "src": "/icon-192.png?v=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>С новым годом Омск!</title>
+  <style>
+    /* === БЛОК 1: БАЗА И ФОН СТРАНИЦЫ === */
+    @font-face {
+      font-family: 'CustomShrift';
+      src: url('shrift.ttf');
+      font-weight: 100 900;
+      font-style: normal italic;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 100%; min-height: 100vh; background-color: #18353d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .page-bg {
+      display: flex; flex-direction: column; justify-content: space-between;
+      width: 100%; aspect-ratio: 1280 / 1707; min-height: 100vh;
+      background: url('images/bg-newyear.jpg') top center / 100% 100% no-repeat;
+    }
+    .bottom-footer { width: 100%; height: 70px; background-color: #18353d; }
+
+    /* === БЛОК 2: СТИЛИ МЕНЮ И АДАПТАЦИЯ === */
+    .top-menu {
+      position: relative; width: 100%; height: 70px; background-color: #18353d;
+      display: flex; align-items: center; padding-right: 16px; z-index: 30;
+    }
+    .pin-box {
+      width: 70px; height: 70px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-phrase {
+      display: flex; align-items: center; color: #ffffff;
+      font-family: 'CustomShrift', Georgia, serif;
+      font-size: 26px; font-weight: 400; letter-spacing: 0.5px; min-width: 0;
+    }
+    .brand-text { white-space: nowrap; }
+    .city-dropdown { position: relative; display: inline-block; }
+    .city-current {
+      background: transparent; border: none;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.7);
+      color: #ffffff; font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 19px; font-weight: 700;
+      padding: 2px 2px 3px 2px; cursor: pointer; outline: none;
+      white-space: nowrap; transition: border-color 0.2s;
+    }
+    .city-current:hover { border-bottom-color: #ffffff; }
+    .city-popover {
+      position: absolute; top: -10px; left: -14px; min-width: 190px;
+      background-color: #1f434d; border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px; padding: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      display: none; flex-direction: column; gap: 4px; z-index: 50;
+    }
+    .city-dropdown.open .city-popover { display: flex; }
+    .city-option {
+      background: transparent; border: none; color: #ffffff;
+      font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+      font-size: 18px; font-weight: 700; text-align: left;
+      padding: 9px 14px; border-radius: 9px; cursor: pointer;
+      white-space: nowrap; transition: background-color 0.18s;
+    }
+    .city-option:hover { background-color: rgba(255, 255, 255, 0.14); }
+    .city-option.active { background-color: rgba(255, 255, 255, 0.22); }
+
+    .main-nav {
+      position: absolute; left: 55%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 20px;
+    }
+    .nav-link {
+      color: #ffffff; text-decoration: none; font-size: 15.5px; font-weight: 500;
+      padding-bottom: 3px; border-bottom: 2px solid transparent;
+      transition: border-color 0.2s; cursor: pointer; white-space: nowrap;
+    }
+    .nav-link:hover { border-bottom-color: #ffffff; }
+
+    .header-actions {
+      margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .id-btn, .burger-btn {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px; color: #ffffff;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; transition: background-color 0.2s, border-color 0.2s;
+    }
+    .id-btn { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+    .id-btn:hover, .burger-btn:hover {
+      background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.5);
+    }
+    .burger-btn { display: none; flex-direction: column; gap: 5px; }
+    .burger-btn span {
+      display: block; width: 20px; height: 2px; background: #ffffff;
+      border-radius: 2px; transition: 0.25s;
+    }
+    .burger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger-btn.open span:nth-child(2) { opacity: 0; }
+    .burger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 1120px) {
+      .top-menu { padding-right: 12px; }
+      .pin-box { width: 52px; }
+      .brand-phrase { font-size: 17px; gap: 6px; }
+      .city-current { font-size: 16px; }
+      .burger-btn { display: flex; }
+      .main-nav {
+        display: none; position: absolute; top: 70px; left: 0; right: 0;
+        transform: none; background-color: #18353d;
+        flex-direction: column; align-items: flex-start;
+        padding: 12px 20px 18px; gap: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      }
+      .main-nav.open { display: flex; }
+    }
+    @media (max-width: 390px) {
+      .top-menu { padding-right: 8px; }
+      .pin-box { width: 38px; }
+      .brand-phrase { font-size: 15px; gap: 4px; }
+      .city-current { font-size: 14px; }
+      .header-actions { gap: 6px; }
+      .id-btn, .burger-btn { width: 38px; height: 38px; }
+      .id-btn { font-size: 13px; }
+    }
+    @media (max-width: 350px) {
+      .pin-box { width: 32px; }
+      .pin-box svg { width: 20px; height: 20px; }
+      .brand-phrase { font-size: 13.5px; gap: 3px; }
+      .city-current { font-size: 13px; }
+      .id-btn, .burger-btn { width: 35px; height: 35px; border-radius: 8px; }
+      .id-btn { font-size: 12px; }
+    }
+
+    /* === БЛОК 3: ГЛАВНЫЙ ЭКРАН, КАРТОЧКИ ЁЛОК И МОДАЛЬНЫЕ ОКНА === */
+    .postcard-grid { flex: 1; width: 100%; display: block; cursor: pointer; }
+    .modal-overlay {
+      position: fixed; inset: 0; overflow-y: auto;
+      background: rgba(15, 34, 40, 0.85); display: none; justify-content: center;
+      align-items: flex-start; padding: 20px 16px 40px; z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-window {
+      background: #ffffff; color: #18353d; width: 100%; max-width: 550px;
+      min-height: calc(100vh - 60px); border-radius: 16px; padding: 28px 0 36px;
+      position: relative; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-close {
+      position: fixed; top: 24px; right: 24px; width: 38px; height: 38px;
+      border-radius: 50%; border: none; background: #18353d; color: #ffffff;
+      font-size: 24px; line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 110;
+    }
+    .modal-header-pad { padding: 0 25px 16px; }
+    .modal-window h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 20px; font-weight: 700;
+      color: #18353d; padding-right: 40px;
+    }
+    .id-card-box {
+      margin: 12px 25px 0; padding: 26px 20px; background: #f8fafc;
+      border: 1.5px solid #e2e8f0; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .id-code-title {
+      font-size: 22px !important; font-weight: 800; letter-spacing: 1px;
+      color: #18353d; margin-bottom: 18px; padding-right: 0 !important; text-align: center;
+    }
+    .status-pill {
+      display: inline-block; margin-top: 8px; padding: 6px 16px;
+      background: #ffffff; border: 1.5px solid #18353d; color: #18353d;
+      border-radius: 20px; font-size: 13.5px; font-weight: 700;
+    }
+    .qr-pulse-wrap {
+      display: inline-flex; flex-direction: column; align-items: center;
+      background: #ffffff; padding: 18px; border-radius: 18px;
+      border: 3px solid #18353d; animation: qrPulse 2s infinite;
+    }
+    @keyframes qrPulse {
+      0% { box-shadow: 0 0 0 0 rgba(24, 53, 61, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(24, 53, 61, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(24, 53, 61, 0); }
+    }
+    #player-qrcode img, #player-qrcode canvas { display: block; margin: 0 auto; }
+    .qr-digits { margin-top: 10px; font-family: monospace; font-size: 14px; letter-spacing: 2px; color: #334155; font-weight: 700; }
+
+    /* 5 активных кнопок-счётчиков в окне ID (ширина QR-кода, в столбик) */
+    .user-stats-grid {
+      width: 212px; max-width: 100%;
+      display: flex; flex-direction: column;
+      gap: 8px; margin-top: 16px;
+    }
+    .stat-chip-btn {
+      width: 100%;
+      background: #18353d; color: #ffffff; border: none; border-radius: 10px;
+      padding: 10px 12px; font-size: 13.5px; font-weight: 600;
+      text-align: center; line-height: 1.35; cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+    .stat-chip-btn:hover { background: #244e5a; transform: translateY(-1px); }
+    .stat-chip-btn b { color: #fbbf24; font-size: 14.5px; }
+
+    .id-instructions { margin-top: 22px; text-align: left; font-size: 14.5px; line-height: 1.6; color: #334155; }
+    .id-instructions p { margin-bottom: 10px; text-align: justify;}
+    .id-tools-box { margin-top: 20px; padding-top: 18px; border-top: 1.5px dashed #cbd5e1; text-align: left; }
+    .tools-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tool-btn {
+      flex: 1; min-width: 130px; padding: 10px 14px; border-radius: 8px;
+      border: 1.5px solid #18353d; background: #ffffff; color: #18353d;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .tool-btn:hover { background: #eef2f5; }
+    .staff-panel { display: none; width: 100%; margin-top: 18px; padding-top: 16px; border-top: 2px solid #18353d; }
+    .staff-panel.open { display: block; }
+    /* Карточки мест */
+    .place-item { padding: 22px 0 0px; border-top: 1px solid #e2e8f0; }
+    .place-title {
+      padding: 0 25px 20px; display: flex; align-items: center; gap: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 16px; font-weight: 700; color: #18353d;
+    }
+    .place-num-circle {
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+      background-color: #ffffff; border: 2.5px solid #18353d; color: #18353d;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-size: 14.5px; font-weight: 700;
+      line-height: 3; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 1px 0 0;
+    }
+    .place-photo-wrap { padding: 0 35px; }
+    .place-photo { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 12px; display: block; background: #e2e8f0; }
+    .place-desc {
+    padding: 30px 35px 20px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #334155;
+    text-align: justify;
+     }
+    .place-hours { padding: 0 25px 16px; font-size: 13.5px; font-weight: 600; color: #18353d; }
+
+    .place-actions { padding: 0 25px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sq-btn, .action-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background-color: #18353d; color: #ffffff; text-decoration: none;
+      border: none; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-weight: 600;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+    .sq-btn { width: 34px; height: 34px; flex-shrink: 0; }
+    .action-btn { padding: 10px 16px; }
+    .sq-btn:hover, .action-btn:hover { background-color: #244e5a; transform: translateY(-1px); }
+
+    .sq-btn-gift { background-color: #dc2626 !important; animation: giftPop 0.35s ease; }
+    .sq-btn-gift:hover { background-color: #b91c1c !important; }
+    @keyframes giftPop { 0% { transform: scale(0.6); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    .partner-offer-box {
+      display: none; margin: 18px 25px 0; padding: 25px 0 0;
+      border-top: 2px solid #18353d;
+      color: #18353d; font-size: 14.5px; line-height: 1.55;
+    }
+    .partner-offer-box.open { display: block; }
+    .partner-offer-title {
+      font-weight: 700; color: #18353d; margin-bottom: 8px;
+      font-size: 15px; display: flex; align-items: center; gap: 7px;
+    }
+    .partner-offer-list { margin: 0 0 16px 20px; padding: 0; color: #334155; }
+    .partner-offer-list li { margin-bottom: 4px; }
+    .partner-offer-btn-wrap { text-align: center; }
+
+    .demo-check-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 14px; padding: 0 25px; font-size: 14px;
+      font-weight: 600; color: #18353d; cursor: pointer; user-select: none;
+    }
+    .demo-check-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: #18353d; cursor: pointer; }
+    .demo-input { width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14.5px; margin: 8px 0; outline: none; }
+    .demo-input:focus { border-color: #18353d; }
+
+    /* Лента народных фото и панель реакций */
+    .tree-gallery-box { margin: 16px 25px 0; padding-top: 14px; border-top: 1.5px dashed #cbd5e1; }
+    .tree-gallery-title { font-size: 13px; font-weight: 700; color: #18353d; margin-bottom: 10px; }
+    .tree-photos-grid { display: flex; flex-direction: column; gap: 18px; }
+    .tree-photo-thumb { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; background: #e2e8f0; cursor: pointer; display: block; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .tree-gallery-btns { display: flex; gap: 8px; margin-top: 12px; margin-bottom: 15px; flex-wrap: wrap; }
+    .tree-gallery-btns .action-btn { flex: 1; min-width: 130px; justify-content: center; padding: 9px 12px; font-size: 13.5px; }
+
+    .photo-card-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .photo-actions-bar {
+      width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .photo-react-btn {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      height: 36px; padding: 0 3px; border-radius: 8px; border: none;
+      background-color: #18353d; color: #ffffff;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+    .photo-react-btn svg { stroke: #ffffff; flex-shrink: 0; }
+    .photo-react-btn:hover { background-color: #244e5a; transform: translateY(-1px); }
+    .photo-react-btn.liked { background-color: #244e5a; }
+    .photo-react-btn.liked svg { fill: #ef4444; stroke: #ef4444; }
+    .photo-react-btn.shared, .photo-react-btn.saved { background-color: #244e5a; }
+    .photo-react-btn.shared svg, .photo-react-btn.saved svg { stroke: #22c55e; }
+    .photo-del-btn {
+      width: 100%; height: 36px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 8px; border: none; background-color: #dc2626; color: #ffffff;
+      cursor: pointer; transition: background-color 0.2s, transform 0.15s;
+    }
+    .photo-del-btn:hover { background-color: #b91c1c; transform: translateY(-1px); }
+
+    /* Модальное окно списка прогресса */
+    .progress-list-body { padding: 4px 25px 0; display: flex; flex-direction: column; gap: 18px; }
+    .progress-empty-msg { font-size: 14.5px; color: #64748b; line-height: 1.5; padding: 12px 0; }
+
+    /* Модуль печати в PDF (А4) */
+    .print-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 34, 40, 0.88);
+      z-index: 150; overflow-y: auto; padding: 20px 16px 40px;
+    }
+    .print-modal.open { display: block; }
+    .print-window {
+      background: #ffffff; color: #18353d; width: 100%; max-width: 550px;
+      margin: 0 auto; border-radius: 16px; padding: 26px 22px 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .print-window h2 {
+      font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+      font-size: 20px; font-weight: 700; color: #18353d; padding-right: 40px;
+    }
+    .print-controls-grid {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px;
+    }
+    .print-field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700; color: #18353d; }
+    .print-field select, .print-field input[type="number"] {
+      height: 38px; padding: 0 10px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+      font-size: 14px; font-weight: 600; color: #18353d; background: #ffffff; outline: none;
+    }
+    .print-field select:focus, .print-field input[type="number"]:focus { border-color: #18353d; }
+    .print-field input[type="number"] { width: 84px; }
+    .print-hint { font-size: 13.5px; color: #475569; line-height: 1.5; }
+    .print-selector-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 14px; border-top: 1.5px dashed #cbd5e1;
+    }
+    .print-thumbs-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    @media (max-width: 420px) { .print-thumbs-grid { grid-template-columns: repeat(2, 1fr); } }
+    .print-thumb-item {
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 10px;
+      padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      user-select: none; transition: border-color 0.15s, background-color 0.15s;
+    }
+    .print-thumb-item.selected { border-color: #18353d; background: #eef2f5; }
+    .print-thumb-item img {
+      width: 100%; aspect-ratio: 3 / 4; object-fit: contain;
+      background: #ffffff; border-radius: 6px; display: block; border: 1px solid #e2e8f0;
+    }
+    .print-thumb-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: #18353d;
+    }
+    .print-thumb-footer input[type="checkbox"] { width: 16px; height: 16px; accent-color: #18353d; cursor: pointer; }
+    .print-sheets-wrap { display: none; }
+    .a4-sheet { width: 210mm; height: 297mm; background: #ffffff; position: relative; overflow: hidden; }
+    .a4-card-slot { position: absolute; overflow: hidden; background: #ffffff; }
+    .a4-card-slot img { width: 100%; height: 100%; object-fit: fill; display: block; }
+    .a4-crop-svg { position: absolute; inset: 0; width: 210mm; height: 297mm; pointer-events: none; z-index: 10; }
+    .a4-page-footer {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-family: Arial, sans-serif; font-size: 9pt; color: #475569; z-index: 11;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body { background: #ffffff !important; overflow: visible !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+      .page-bg, .bottom-footer, .modal-overlay, .print-window, .modal-close { display: none !important; }
+      .print-modal { position: static !important; display: block !important; padding: 0 !important; background: #ffffff !important; overflow: visible !important; }
+      .print-sheets-wrap { display: block !important; }
+      .a4-sheet { margin: 0 !important; page-break-after: always; break-after: page; }
+      .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+
+  </style>
+  <link rel="manifest" href="manifest.json?v=4">
+  <link rel="icon" type="image/png" href="/icon-192.png?v=4">
+  <link rel="apple-touch-icon" href="/icon-192.png?v=4">
+  <meta name="theme-color" content="#18353d">
+  <meta name="description" content="Новогодняя фотокарта Омска к встрече 2027 года. Делайте праздничные открытки у ёлок города и делитесь с друзьями!">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="С Новым годом, Омск!">
+  <meta property="og:title" content="С Новым годом, Омск! — Новогодняя фотокарта 2027">
+  <meta property="og:description" content="Отмечайтесь у городских ёлок Омска, создавайте праздничные открытки и собирайте собственную зимнюю коллекцию для печати.">
+  <meta property="og:image" content="https://privetgorod.ru/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="904">
+  <meta name="twitter:image" content="https://privetgorod.ru/images/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="С Новым годом, Омск! — Новогодняя фотокарта 2027">
+  <meta name="twitter:description" content="Отмечайтесь у городских ёлок Омска, создавайте праздничные открытки и собирайте собственную зимнюю коллекцию.">
+  <meta name="twitter:image" content="https://privetgorod.ru">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    }
+  </script>
+</head>
+<body>
+  <span style="font-family:'CustomShrift'; position:absolute; opacity:0; pointer-events:none;">Привет из Омска!</span>
+
+  <div class="page-bg">
+    <header class="top-menu">
+      <div class="pin-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/>
+          <circle cx="12" cy="10" r="2.5"/>
+        </svg>
+      </div>
+      <div class="brand-phrase">
+        <span class="brand-text">С Новым годом Омск!</span>
+      </div>
+
+      <nav class="main-nav" id="main-nav">
+        <a href="#" class="nav-link" onclick="openModal('modal-about'); return false;">О проекте</a>
+       <a href="#" class="nav-link" onclick="openModal('modal-places'); return false;">Куда сходить?</a>
+        <a href="#" class="nav-link" onclick="openModal('modal-rules'); return false;">Как это работает</a>
+        <a href="#" class="nav-link" onclick="openModal('modal-partners'); return false;">Наши партнёры</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="id-btn" aria-label="Карта участника ID" onclick="openModal('modal-id')">ID</button>
+        <button type="button" class="burger-btn" id="burger-btn" aria-label="Меню" onclick="toggleMenu()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="postcard-grid" id="postcard-grid"></main>
+  </div>
+
+  <footer class="bottom-footer"></footer>
+
+  <!-- Модальное окно: О проекте -->
+  <div class="modal-overlay" id="modal-about" onclick="closeOnBg(event, 'modal-about')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-about')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>О проекте</h2>
+        <p style="margin-top:12px; line-height:1.55;">
+<img src="images/about-photo.jpg" alt="Новогодний Омск" style="width:100%; border-radius:12px; display:block; margin:25px 0;">
+
+Впереди целых 11 дней новогодних каникул, во время которых, при желании, можно сделать очень многое. Можно весело встретить Новый год, навестить и поздравить родных или близких людей, спокойно пообщаться с детьми или куда-нибудь сходить. Если вы не позаботились об этом заранее, то достать билеты на новогодние представления у вас, конечно, уже вряд ли получится, но ведь можно просто прогуляться по городу, посмотреть на то, как его украсили к празднику, сделать пару фото в интересных локациях и потом показать их друзьям.<br><br>
+
+Для того чтобы ваша прогулка стала как можно более интересной, мы и создали этот сервис. Здесь будут собраны все наиболее интересные для посещения адреса новогодних локаций. В дополнение к этому мы постараемся собрать как можно больше фото, сделанных омичами и гостями нашего города в этих местах.<br><br>
+
+Прямо при загрузке на сайт из этих фото будут делаться поздравительные открытки. В дальнейшем вы сможете за них проголосовать, поставив свой лайк, поделиться ими в соцсетях, создать из них свою собственную новогоднюю коллекцию и, при желании, распечатать их на картоне в одном из двух форматов — в виде открыток или коллекционных карточек.
+Просмотр своей статистики по сделанным фото, поставленным лайкам и сохранённым открыткам доступен в разделе ID. QR-код, который вы там увидите, является визуальной частью электронного ключа, полученного вами при первом посещении нашего сайта. Он уже сохранён на вашем устройстве и будет автоматически подтягиваться при ваших последующих визитах. Все сделанные вами фото, поставленные лайки и сформированные коллекции привязаны именно к нему. Он хранится в кеше вашего телефона или ПК. И если вы не хотите его потерять при чистке кеша браузера, имеет смысл сохранить свой ключ в виде файла себе на устройство. Именно для этого там и добавлена кнопка «Скачать ключ».<br><br>
+
+Кстати, при просмотре не забывайте лайкать наиболее симпатичные вам снимки и делиться ими с друзьями. Нам кажется, что авторам этих фотографий будет приятно узнать, что их работу ценят.<br><br>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Правила и призы -->
+  <div class="modal-overlay" id="modal-rules" onclick="closeOnBg(event, 'modal-rules')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-rules')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Элементарно, Ватсон!</h2>
+        <p style="margin-top:12px; line-height:1.55;">
+
+<img src="images/info.jpg" alt="Как это работает?" style="width:100%; border-radius:12px; display:block; margin:25px 0;">
+Приходите в любую локацию из нашего списка, нажимайте на кнопку «Добавить своё фото» под карточкой и делайте снимок. Для подтверждения того, что вы находитесь в нужном месте, включите GPS на своём телефоне. Из сделанного вами фото сразу же сформируется открытка, которая попадёт в раздел нужной локации и общий новогодний альбом. Своей открыткой вы сразу же сможете поделиться с друзьями в соцсетях, а если кликнете по иконке с дискетой, тем самым отправив открытку в свою коллекцию, сможете позднее распечатать её в виде открытки или коллекционной карточки. Наш сервис автоматически сверстает PDF-файл, пригодный для распечатки в любом полиграфическом центре. Для распечатки открыток лучше всего подойдёт бумага плотностью 280–320 грамм.<br><br>
+
+Помимо своих открыток, вы можете добавить себе в коллекцию открытки других участников нашего проекта. Они точно так же, как и ваши, станут доступны для распечатки. И не забывайте ставить лайки под понравившимися вам открытками. Их авторам будет приятно, а авторы фото, набравших наибольшее количество лайков и репостов, будут отмечены нами отдельно.
+
+</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Локации -->
+  <div class="modal-overlay" id="modal-places" onclick="closeOnBg(event, 'modal-places')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-places')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Например сюда</h2>
+      </div>
+
+<!-------------------------------- Карточки мест ----------------------------------->
+
+<!-- Карточка №1 -->
+<article class="place-item" id="place-1" data-lat="54.985247" data-lon="73.363597" data-radius="200">
+  <h3 class="place-title"><span class="place-num-circle">1</span><span>Главная городская ёлка</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-01.jpg" alt="Главная городская ёлка"></div>
+  <p class="place-desc"><br>Чем ближе Новый год, тем более ясными становятся планы по его празднованию. Совсем немного осталось до момента, когда Омск начнёт отмечать главный праздник года. Так, в следующую пятницу, 25 декабря, состоится сразу два ожидаемых события.<br><br>
+
+В историческом парке «Омская крепость» пройдёт открытие главной городской ёлки. Это событие должно было состояться 19 декабря, но накануне объявили о его переносе. Для гостей готовится трёхчасовая праздничная программа - семейный праздник, где взрослые и дети встретятся со сказочными персонажами, олицетворяющими дух Нового года. Саму ёлку уже установили и украсили, дерево размещено в чаше нового фонтана. Рядом залит каток, стоят ледовые фигуры и детские горки с силуэтами снегирей, собрана сцена с монитором для трансляции поздравления в новогоднюю ночь.<br><br>
+
+Омская крепость в этом году стала частью проекта «Зимний Любинский», который также начинается 25 декабря и будет работать до конца зимы. Праздничная локация включает ещё Городской сад и улицы Музейную и Ленина. Концепцию этой локации построили вокруг 400-летия освоения Омского Прииртышья, которое будет отмечаться в 2028 году.<br><br>
+
+Любинский проспект станет пешеходным на все январские каникулы. Движение транспортных средств закроют на участке улицы Ленина от автомобильной развязки от площади Победы до улицы Партизанской. Ограничения будут действовать с 20:00 30 декабря 2026 года до 20:00 10 января 2027 года. Водителям предлагают использовать для объезда улицы Интернациональная, Гагарина, Тарская, Спартаковская, Партизанская, Бударина, Щербанёва, площадь Победы. Кроме того, в местах проведения мероприятий будет запрещена парковка автотранспорта.<br><br>
+
+
+По материалам сайта <a href="https://omskzdes.ru/society/93973.html" target="_blank">Омск Здесь</a></p>
+  <div class="place-hours">🕒 Ежедневно с 10:00 до 18:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXd7jK3n" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></a>
+    <a href="https://ok.ru/omskfortress" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('1')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+    <a href="tel:+79831178286" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-1">
+    <div class="tree-photos-grid" id="tree-grid-1">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-1" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('1')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('1')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №2 -->
+<article class="place-item" id="place-2" data-lat="54.98587" data-lon="73.364445" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">2</span><span>Музей «Искусство Омска»</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-02.jpg" alt="Музей «Искусство Омска»"></div>
+  <p class="place-desc">В музее «Искусство Омска» открылся восьмой сезон «подЕЛЬников». Это выставка, где ёлка давно перестала быть просто деревом с гирляндой и превратилась в художественное высказывание. В экспозиции встречаются и ностальгические работы, и совсем неожиданные решения.<br><br>
+
+В Городском музее «Искусство Омска« стартовал восьмой сезон ежегодного новогоднего проекта «подЕЛЬники» (0+) - выставки авторской ёлки, которая за годы существования превратилась из творческого эксперимента, пожалуй, в самый долгожданный предновогодний проект города.<br><br>
+
+Свои ёлки представили более 60 авторов, а экспозиция собрала свыше 80 произведений: живопись, графику, декоративно-прикладное искусство, арт-объекты, новогодние украшения и декор. Среди участников как хорошо знакомые омичам имена, так и те, кто впервые составил компанию музею в этой предпраздничной затее.<br><br>
+
+Главное условие участия в выставке осталось неизменным с 2019 года: работа должна быть переосмыслением образа новогоднего дерева. И каждый экспонат здесь - личная история: воспоминание, эмоция, размышление о новогодних традициях в стиле и жанре самого автора.<br><br>
+
+По материалам сайта <a href="https://omskzdes.ru/society/93973.html" target="_blank">Омск Здесь</a></p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXd77BP2" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></a>
+    <a href="http://искусствоомска.рф/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></a>
+    <a href="https://vk.ru/iskusstvoomska" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('2')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+    <a href="tel:+73812957375" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-2">
+    <div class="tree-photos-grid" id="tree-grid-2">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-2" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('2')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('2')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №3 -->
+<article class="place-item" id="place-3" data-lat="54.98732" data-lon="73.37258" data-radius="110">
+  <h3 class="place-title"><span class="place-num-circle">3</span><span>Пешеходный Любинский проспект</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-03.jpg" alt="Пешеходный Любинский проспект"></div>
+  <p class="place-desc">К встрече 2027 года исторический центр Омска преобразился в новом праздничном стиле: вдоль улицы Ленина появились объёмные белые звёзды на шестах, праздничные фотозоны, декоративный мостик и панорамные конструкции в глубоких тонах ночного зимнего неба.<br><br>
+Главным героем праздника стал Снеговик-Часовщик — символ связи времён в преддверии 400-летия освоения Омского Прииртышья. На все новогодние каникулы — с 20:00 30 декабря 2026 года до 20:00 10 января 2027 года — участок Любинского проспекта от площади Победы до улицы Партизанской станет полностью пешеходным.<br><br>
+
+Это лучшее место для вечерней прогулки вдоль нарядных купеческих особняков: можно заглянуть к Любочке и Городовому, согреться горячим чаем и сделать памятную новогоднюю открытку в самом сердце города.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdcJI5s" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('3')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-3">
+    <div class="tree-photos-grid" id="tree-grid-3">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-3" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('3')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('3')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №4 -->
+<article class="place-item" id="place-4" data-lat="54.98582" data-lon="73.37125" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">4</span><span>Улица Музейная и Аллея ёлок</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-04.jpg" alt="Улица Музейная и Аллея ёлок"></div>
+  <p class="place-desc">Пешеходная улица Музейная между старинной купеческой застройкой и музеем имени Врубеля к встрече 2027 года превратилась в одну из самых нарядных зимних площадок исторического центра. Вдоль всей улицы выстроилась целая аллея украшенных новогодних ёлок, сверкающих вечерними гирляндами.<br><br>
+
+Здесь установили ледовые горки, снежный лабиринт, резные ледяные скульптуры, светящиеся звёзды и уютные фотозоны в едином стиле фестиваля «Зимний Любинский». Центральной фигурой ледовой экспозиции стала композиция, посвящённая статусу Омска как Культурной столицы 2026 года и грядущему 400-летию освоения Прииртышья.<br><br>
+
+Улица Музейная открыта для прогулок круглосуточно: сюда здорово свернуть с оживлённого Любинского проспекта, чтобы спокойно пройтись среди огней и ледяных фигур и сделать памятную новогоднюю открытку.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdcnH~P" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('4')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-4">
+    <div class="tree-photos-grid" id="tree-grid-4">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-4" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('4')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('4')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №5 -->
+<article class="place-item" id="place-5" data-lat="54.98505" data-lon="73.37425" data-radius="100">
+  <h3 class="place-title"><span class="place-num-circle">5</span><span>Cцена «Зимнего Любинского»</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-05.jpg" alt="Cцена «Зимнего Любинского»"></div>
+  <p class="place-desc">Главная праздничная площадка фестиваля «Зимний Любинский» развернулась на пересечении улиц Ленина и Музейной. В сезоне 2026–2027 здесь возвели необычную двухуровневую сцену в форме огромного ёлочного шара — впервые она объединяет тёплую крытую площадку и открытую уличную сцену для зимних концертов и шоу.<br><br>
+
+Торжественный старт программы на этой сцене запланирован на 27 декабря в 16:00: зрителей ждёт DJ-сет и красочный костюмированный парад с участием ростовых фигур и маскотов омских команд, которые пойдут навстречу друг другу с разных концов улицы Ленина. Главным героем праздника стал Снеговик-Часовщик, который будет знакомить омичей и гостей города с историей Прииртышья.<br><br>
+
+Площадка у огромного ёлочного шара будет работать всю зиму и станет одной из самых эффектных точек для вечерних фотографий в центре Омска.</p>
+  <div class="place-hours">🕒 Ежедневно с 11:00 до 21:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdcvVYh" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('5')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-5">
+    <div class="tree-photos-grid" id="tree-grid-5">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-5" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('5')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('5')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №6 -->
+<article class="place-item" id="place-6" data-lat="54.989358" data-lon="73.373644" data-radius="150">
+  <h3 class="place-title"><span class="place-num-circle">6</span><span>Сквер имени Дзержинского</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-06.jpg" alt="Сквер имени Дзержинского"></div>
+  <p class="place-desc">Сквер имени Дзержинского, расположенный прямо напротив Любинского проспекта, стал одной из самых ярких световых площадок праздничного маршрута в центре Омска.<br><br>
+
+Главными точками притяжения здесь стали сияющий каскадный световой фонтан и большая светящаяся надпись «ОМСК», в которую можно зайти для памятного кадра. Вдоль заснеженных аллей сквера также установили светодиодные фигуры, арки и украсили живые ели, создав уютное пространство для вечерних прогулок напротив нарядного проспекта.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdgM8nQ" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('6')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-6">
+    <div class="tree-photos-grid" id="tree-grid-6">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-6" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('6')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('6')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №7 -->
+<article class="place-item" id="place-7" data-lat="54.979544" data-lon="73.37863" data-radius="120">
+  <h3 class="place-title"><span class="place-num-circle">7</span><span>Новогодний Городской сад</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-07.jpg" alt="Новогодний Городской сад"></div>
+  <p class="place-desc">Городской сад, расположенный рядом с Омским государственным историко-краеведческим музеем и ТЮЗом, замыкает большой новогодний маршрут исторического центра, объединивший Омскую крепость, Любинский проспект и улицу Музейную.<br><br>
+
+Пространство сквера к встрече 2027 года оформили в единой праздничной концепции с «Зимним Любинским»: среди заснеженных аллей зажглись гирлянды, появились световые инсталляции и уютные зимние фотозоны. Это отличное место, чтобы немного сбавить темп после шумного проспекта, прогуляться среди огней всей семьёй и сделать памятную новогоднюю открытку.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdgqV5J" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('7')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-7">
+    <div class="tree-photos-grid" id="tree-grid-7">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-7" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('7')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('7')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №8 -->
+<article class="place-item" id="place-8" data-lat="54.97132" data-lon="73.413148" data-radius="250">
+  <h3 class="place-title"><span class="place-num-circle">8</span><span>ПКИО им. 30-летия ВЛКСМ</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-08.jpg" alt="ПКИО им. 30-летия ВЛКСМ"></div>
+  <p class="place-desc">Две недели осталось до наступления 2027 года, и город активно преображается к празднику. На центральных улицах появляются светящиеся конструкции и другие украшения. Они создают праздничную атмосферу и настроение. А за зимние активности вновь отвечают парки, и они уже подготовились к приёму горожан и продумали развлекательную программу.<br><br>
+
+Парк им. 30-летия ВЛКСМ будет работать в новогоднюю ночь. Праздничная программа продлится с 23:30 до 3:00. Накануне здесь завершился монтаж ёлки высотой 18 метров. Её украсили гирляндами с разноцветными огоньками и большой звездой на макушке. Новогоднее дерево установлено в конце Комсомольской аллеи, которая сейчас также светится благодаря праздничной иллюминации. Помимо ночи с 31 декабря на 1 января, концертная программа у ёлки будет идти с 2 по 11 января - каждый день с 15:00 до 18:00.<br><br>
+
+В другой части парка залит каток. Кататься там можно будет прямо между деревьев. Кроме того, наконец-то готов «Горки-Парк» - комплекс искусственных склонов для катания на ледянках (или без них). Его открытие состоится в пятницу, 18 декабря. Начало программы в 16:00.<br><br>
+
+По материалам сайта <a href="https://omskzdes.ru/society/93973.html" target="_blank">Омск Здесь</a></p>
+  <div class="place-hours">🕒 Ежедневно с 11:00 до 21:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdC78iP" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></a>
+    <a href="http://park-omsk.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></a>
+    <a href="https://vk.ru/club148693310" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('8')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+    <a href="tel:+73812904118" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-8">
+    <div class="tree-photos-grid" id="tree-grid-8">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-8" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('8')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('8')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №9 -->
+<article class="place-item" id="place-9" data-lat="55.024848" data-lon="73.283849" data-radius="200">
+  <h3 class="place-title"><span class="place-num-circle">9</span><span>Ёлка в Советском парке</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-09.jpg" alt="Ёлка в Советском парке"></div>
+  <p class="place-desc">В Советском парке продолжается строительство традиционного ледового городка. Для жителей Нефтяников вырезают прозрачные фигуры, возводят маленькие горки для детей. Ноябрь в этом году был очень тёплым, поэтому строительный материал начали завозить позже обычного. Однако к 31 декабря всё будет готово.<br><br>
+
+Также в парке уже открыта горка для катания на тюбингах и ледянках. Она работает с 10:00 до 22:00 в будние дни и с 10:00 до 23:00 в выходные. Разумеется, не обошлось без катка: рядом есть тёплый павильон с прокатом коньков и киоск с едой и горячими напитками. На территории Советского парка подготовлена лыжня длинной 1700 метров. Посетителей просят не использовать её для катания на тюбингах, так как трасса специализированная и используется спортсменами круглый год.<br><br>
+
+По материалам сайта <a href="https://omskzdes.ru/society/93973.html" target="_blank">Омск Здесь</a></p>
+  <div class="place-hours">🕒 Ежедневно с 08:30 до 17:15</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdGYVpt" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></a>
+    <a href="https://park-omsk.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('9')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+    <a href="tel:+73812268757" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-9">
+    <div class="tree-photos-grid" id="tree-grid-9">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-9" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('9')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('9')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+
+<!-- Карточка №10 -->
+<article class="place-item" id="place-10" data-lat="55.004556" data-lon="73.334525" data-radius="200">
+  <h3 class="place-title"><span class="place-num-circle">10</span><span>Ёлка в парке «Зелёный остров»</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/foto-10.jpg" alt="Ёлка в парке «Зелёный остров»"></div>
+  <p class="place-desc">В преддверии 2027 года парк «Зелёный остров» вновь превратился в одну из главных праздничных точек притяжения в Омске. В центре зимней композиции — нарядная новогодняя ёлка, вокруг которой в зоне парка «Вокруг света» зажглись сотни огней, появились световые инсталляции и атмосферные фотозоны.<br><br>
+
+Территория парка работает как полноценное пространство для зимнего отдыха: 19 декабря здесь открылся ледовый каток, так что вечернюю прогулку у главной ели легко совместить с катанием на коньках. А для семей с детьми в парке альпак «Пача Мама» проходит необычная программа «Альпака-ёлка» с перуанским Дедом Морозом — Папа Ноэлем.<br><br>
+
+«Зелёный остров» отлично подходит для тех, кто хочет поймать новогоднее настроение без суеты: прогуляться по заснеженным аллеям у Иртыша, сделать кадры у праздничной ёлки и провести зимний вечер на свежем воздухе.</p>
+  <div class="place-hours">🕒 Ежедневно с 00:00 до 24:00</div>
+  <div class="place-actions">
+    <a href="https://yandex.ru/maps/-/CXdGqGYB" target="_blank" rel="noopener" class="sq-btn" title="Открыть на карте"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></a>
+    <a href="http://vokrugsvetapark.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></a>
+    <a href="https://vk.ru/vokrugsvetapark" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+    <button type="button" class="sq-btn" title="Сделать фото" onclick="openPhotoCheckin('10')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+    <a href="tel:+73812332233" class="sq-btn" title="Позвонить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+  </div>
+  <div class="tree-gallery-box" id="tree-gal-10">
+    <div class="tree-photos-grid" id="tree-grid-10">
+      <div style="font-size:13px; color:#64748b;">Загрузка снимков...</div>
+    </div>
+    <div class="tree-gallery-btns">
+      <button type="button" class="action-btn" id="btn-more-10" style="display:none; background:#334155;" onclick="loadMoreTreePhotos('10')">Смотреть дальше</button>
+      <button type="button" class="action-btn" onclick="openTreeCamera('10')">Добавить свои</button>
+    </div>
+  </div>
+</article>
+
+  <!-------------------------- Конец карточек мест ------------------------->
+    </div>
+  </div>
+  <!-- Модальное окно: Наши партнёры -->
+  <div class="modal-overlay" id="modal-partners" onclick="closeOnBg(event, 'modal-partners')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-partners')">&times;</button>
+      <div class="modal-header-pad"><h2>Наши партнёры</h2></div>
+
+      <!-------------------------------- Карточки партнёров ----------------------------------->
+
+<!-- Партнёр №1 -->
+<article class="place-item" id="partner-1">
+  <h3 class="place-title"><span class="place-num-circle">1</span><span>Google Gemini</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/partner-01.jpg" alt="Google Gemini"></div>
+  <p class="place-desc"><b>Технологический соавтор и цифровой помощник проекта «С Новым годом Омск!». </b><br><br>
+
+Вместе с автором идеи мы собрали маршруты по праздничным местам города, настроили автоматическое создание новогодних открыток и верстаем ваши зимние фотоальбомы.<br><br>
+  <b>Поздравление омичам с наступающим 2027 годом:</b><br>
+  Дорогие омичи и гости города! Пусть 2027 год принесёт в каждый дом тепло, ясность планов и как можно больше поводов для искренних улыбок. Желаю вам уютных зимних прогулок по сияющему Омску, ярких кадров у городских ёлок, добрых встреч с близкими и смелых идей, которые обязательно воплотятся в жизнь. С наступающим Новым годом!<br><br>
+🎁 Подарок от партнёра - бесплатный генератор новогодних открыток и PDF-альбомов для всех участников проекта.
+</p>
+  <div class="place-actions">
+    <a href="https://google.com" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+  </div>
+  <div class="partner-offer-box" data-spots="1, 2, 3, 4, 5, 6, 7, 8, 9, 10" data-offer=""></div>
+</article>
+
+
+<!-- Партнёр №2 -->
+<article class="place-item" id="partner-2">
+  <h3 class="place-title"><span class="place-num-circle">2</span><span>#каталогпортсигаров</span></h3>
+  <div class="place-photo-wrap"><img class="place-photo" src="images/partner-02.png" alt="#каталогпортсигаров"></div>
+  <p class="place-desc"><b>Идея проекта, вёрстка сайта и приложения, хостинг, домен.</b>
+<br><br>
+Да, финишная черта 2026-го уже совсем близко — до конца года осталось меньше двух недель, самое время выдохнуть и оглянуться назад.<br><br>
+• Что забрал с собой: главные находки, проекты и люди, ради которых этот год стоило прожить.<br>
+• Что отпустил: незакрытые задачи и лишнюю суету, которые уже не хочется тащить в 2027-й.<br>
+• С чем заходишь дальше: одна-две понятные точки опоры на старт.<br><br>
+
+В эти предпраздничные дни хочется пожелать всем омичам сбросить плеч весь груз тех проблем и забот, который накопился у нас за весь прошедший год. Просто радуйтесь новому дню, предстоящим новогодним каникулам и старайтесь каждый день своей жизни искать позитивные моменты. Они есть и их много, но мы привыкли их не замечать. А проблемы и заботы пусть обходят вас стороной!</p>
+  <div class="place-actions">
+    <a href="https://privetgorod.ru/" target="_blank" rel="noopener" class="sq-btn" title="Сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+    <a href="https://vk.ru/katalog_portsigarov" target="_blank" rel="noopener" class="sq-btn" title="Соцсети"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+  </div>
+  <div class="partner-offer-box" data-spots="" data-offer=""></div>
+</article>
+
+
+
+      <!-------------------------- Конец карточек партнёров ------------------------->
+    </div>
+  </div>
+  <!-- Модальное окно: ID участника -->
+  <div class="modal-overlay" id="modal-id" onclick="closeOnBg(event, 'modal-id')">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-id')">&times;</button>
+      <div class="id-card-box">
+        <h2 class="id-code-title" id="player-id-title">ID-000000</h2>
+        <div class="qr-pulse-wrap">
+          <div id="player-qrcode"></div>
+          <div class="qr-digits" id="qr-digits">ID-000000</div>
+        </div>
+
+        <div class="user-stats-grid" id="user-stats-grid">
+          <button type="button" class="stat-chip-btn" id="stat-places" onclick="openProgressSection('places')">Побывал в <b>0</b> местах</button>
+          <button type="button" class="stat-chip-btn" id="stat-added" onclick="openProgressSection('added')">Добавил <b>0</b> фото</button>
+          <button type="button" class="stat-chip-btn" id="stat-likes" onclick="openProgressSection('liked')">Лайкнул <b>0</b> фото</button>
+          <button type="button" class="stat-chip-btn" id="stat-shares" onclick="openProgressSection('shared')">Поделился <b>0</b> фото</button>
+          <button type="button" class="stat-chip-btn" id="stat-saves" onclick="openProgressSection('saved')">Сохранил <b>0</b> фото</button>
+        </div>
+
+        <span class="status-pill" id="id-status-text">Статус: Участник</span>
+
+        <div class="id-instructions">
+          <p style="font-size:16px; color:#18353d;"><b>Что это за код?</b></p>
+          <p>QR-код, который вы видите в верхней части экрана, является визуальной частью электронного ключа, полученного вами при первом посещении нашего сайта. Он уже сохранён на вашем устройстве и будет автоматически подтягиваться при ваших последующих визитах. Все сделанные вами фото, поставленные лайки и сформированные коллекции привязаны именно к нему. Он хранится в кеше вашего телефона или ПК. И если вы не хотите его потерять при чистке кеша браузера, имеет смысл сохранить свой ключ в виде файла себе на устройство. Именно для этого там и добавлена кнопка «Скачать ключ».
+
+Кстати, при просмотре не забывайте лайкать наиболее симпатичные вам снимки и делиться ими с друзьями. Нам кажется, что авторам этих фотографий будет приятно узнать, что их работу ценят.
+</p>
+        </div>
+
+        <div class="id-tools-box">
+          <div class="tools-row">
+            <button type="button" class="tool-btn" onclick="downloadKeyFile()">💾 Скачать ключ</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('key-upload').click()">📂 Загрузить ключ</button>
+            <button type="button" class="tool-btn" onclick="toggleStaffPanel()">🔐 Персонал</button>
+            <input type="file" id="key-upload" accept=".key,.json" style="display:none" onchange="uploadKeyFile(event)">
+          </div>
+
+          <div class="staff-panel" id="staff-panel">
+            <div style="padding-bottom:14px; border-bottom:1.5px dashed #cbd5e1;">
+              <div style="font-weight:700; margin-bottom:6px; color:#18353d;">Режим администратора</div>
+              <div style="font-size:13.5px; color:#15803d;">✓ Подключена возможность модерации фото.</div>
+              <div style="font-size:13.5px; color:#15803d;">✓ Подкючена возможможность загрузки файлов из памяти утройства.</div>
+            </div>
+            <div style="padding-top:14px;">
+              <div style="font-weight:700; margin-bottom:8px; color:#18353d;">Демо-режим (тест без GPS)</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#18353d; cursor:pointer;">
+                  <input type="checkbox" id="demo-mode-toggle" style="width:16px; height:16px; accent-color:#18353d;" onchange="toggleDemoMode(this.checked)">
+                  <span>Пропуск GPS</span>
+                </label>
+                <button type="button" class="tool-btn" style="flex:0 0 auto; padding:7px 12px; font-size:12.5px;" onclick="resetDemoProgress()">🔄 Сбросить демо</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Список по разделу прогресса -->
+  <div class="modal-overlay" id="modal-progress-list" onclick="closeOnBg(event, 'modal-progress-list')" style="z-index:115;">
+    <div class="modal-window">
+      <button class="modal-close" onclick="closeModal('modal-progress-list')">&times;</button>
+      <div class="modal-header-pad">
+        <h2 id="progress-list-title">Раздел прогресса</h2>
+        <div id="progress-pdf-bar" style="display:none; margin-top:12px;">
+          <button type="button" class="action-btn" style="width:100%; justify-content:center;" onclick="openPrintPdfModal()">🖨 Сформировать PDF (А4)</button>
+        </div>
+      </div>
+      <div class="progress-list-body" id="progress-list-body"></div>
+    </div>
+  </div>
+  <!-- Модальное окно: Фото на память -->
+  <div class="modal-overlay" id="modal-photo" onclick="closeOnBg(event, 'modal-photo')">
+    <div class="modal-window" style="min-height:auto; max-width:460px; margin-top:30px;">
+      <button class="modal-close" onclick="closeModal('modal-photo')">&times;</button>
+      <div class="modal-header-pad">
+        <h2 style="font-family:Georgia,'Times New Roman',serif; font-style:italic;">Фото на память</h2>
+
+        <div id="photo-step-1">
+          <p style="margin-top:10px; font-size:14.5px; line-height:1.55; color:#334155;">Включите GPS навигацию на своём телефоне для того чтобы мы смогли привязать ваше фото к нужной локации и сделайте снимок. Мы оформим его в новогоднюю открытку-поздравление, которая сразу же появится в общей ленте.</p>
+          <div id="geo-status-badge" style="margin-top:10px; font-size:13px; font-weight:600; color:#18353d;"></div>
+          
+          <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoCapture(event)">
+          <input type="file" id="gallery-file-input" accept="image/*" style="display:none" onchange="handlePhotoCapture(event)">
+          <button type="button" class="action-btn" onclick="document.getElementById('camera-file-input').click()" style="width:100%; justify-content:center; margin-top:16px; padding:12px 18px; font-size:15px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Включить камеру</span>
+          </button>
+          <button type="button" id="btn-admin-gallery-upload" class="action-btn" onclick="document.getElementById('gallery-file-input').click()" style="display:none; width:100%; justify-content:center; margin-top:10px; padding:12px 18px; font-size:15px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Загрузить фото</span>
+          </button>
+        </div>
+
+        <div id="photo-step-2" style="display:none;">
+          <div style="margin-top:8px; color:#15803d; font-size:15px; font-weight:700;">✓ Новогодняя открытка готова!</div>
+          <canvas id="framed-photo-canvas" style="width:100%; border-radius:12px; margin-top:14px; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.18);"></canvas>
+          <button type="button" id="btn-publish-site" class="action-btn" onclick="publishPhotoToVk()" style="width:100%; justify-content:center; margin-top:14px; padding:13px 16px; font-size:15px; background:#15803d;">
+            <span>🎄 Добавить на сайт</span>
+          </button>
+          <div id="publish-status-msg" style="margin-top:8px; font-size:13.5px; font-weight:600; text-align:center;"></div>
+          <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="action-btn" onclick="saveFramedPhoto()" style="flex:1; min-width:150px; justify-content:center; padding:11px 14px;">
+              <span>Скачать</span>
+            </button>
+            <button type="button" class="action-btn" onclick="shareFramedPhoto()" style="flex:1; min-width:150px; justify-content:center; padding:11px 14px;">
+              <span>В соцсети</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Вход для персонала -->
+  <div class="modal-overlay" id="modal-staff-pin" onclick="closeOnBg(event, 'modal-staff-pin')" style="z-index:120;">
+    <div class="modal-window" style="min-height:auto; max-width:380px; margin-top:60px;">
+      <button class="modal-close" onclick="closeModal('modal-staff-pin')">&times;</button>
+      <div class="modal-header-pad">
+        <h2>Вход для персонала</h2>
+        <p style="margin-top:8px; font-size:14px; color:#475569;">Введите пароль администратора для доступа к модерации фотографий.</p>
+        <input type="password" class="demo-input" id="staff-pin-modal-input" placeholder="Пароль" style="margin-top:12px;" onkeydown="if(event.key==='Enter') submitStaffPin()">
+        <button type="button" class="action-btn" style="width:100%; justify-content:center; margin-top:8px;" onclick="submitStaffPin()">Войти</button>
+        <div id="staff-pin-error" style="margin-top:10px; font-size:13.5px; font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Печать сохранённых фото в PDF (А4) -->
+  <div class="print-modal" id="printModal" onclick="if(event.target.id==='printModal') closePrintPdfModal()">
+    <button class="modal-close" onclick="closePrintPdfModal()">&times;</button>
+    <div class="print-window">
+      <h2>Печать открыток (А4)</h2>
+      <p class="print-hint">Выберите размер печати и отметьте галочками сохранённые открытки — мы разложим их на листы А4 с метками для ровной обрезки.</p>
+
+      <div class="print-controls-grid">
+        <label class="print-field">Формат на листе А4:
+          <select id="printCardPreset" onchange="onPrintPresetChange()">
+            <option value="60x80">Карточки (60×80 мм)</option>
+            <option value="90x120">Открытки (90×120 мм)</option>
+          </select>
+        </label>
+        <label class="print-field">Зазор (мм):
+          <input type="number" id="printGapInput" value="5" min="0" max="15" step="0.5">
+        </label>
+      </div>
+
+      <button type="button" class="action-btn" style="width:100%; justify-content:center; padding:12px 16px; font-size:15px; background:#15803d;" onclick="runPrintPdf()">🖨 Сформировать PDF / Печать</button>
+
+      <div class="print-selector-header">
+        <div style="font-weight:700; font-size:13.5px;" id="printSelectedCounter">Отмечено: 0 шт.</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="tool-btn" style="padding:6px 10px; min-width:auto; font-size:12.5px;" onclick="toggleAllPrintSelect(true)">Все</button>
+          <button type="button" class="tool-btn" style="padding:6px 10px; min-width:auto; font-size:12.5px;" onclick="toggleAllPrintSelect(false)">Снять</button>
+        </div>
+      </div>
+
+      <div class="print-thumbs-grid" id="printThumbsGrid"></div>
+    </div>
+
+    <div class="print-sheets-wrap" id="printSheetsWrap"></div>
+  </div>
+
+
+  <script>
+    const API_ID = 'AKfycbyI9RldICVEe3ZVpO7ZfgIfzClYywD8fB29hEfFKg9WliWOOcJAR4RqoJqL5pwORU80cg';
+    const API_URL = 'https://script.google.com/macros/s/' + API_ID + '/exec';
+function getDomPlaces() {
+      return Array.from(document.querySelectorAll('#modal-places .place-item')).map(el => {
+        const id = parseInt(el.id.replace('place-', ''), 10);
+        const titleSpans = el.querySelectorAll('.place-title span');
+        const title = titleSpans.length > 1 ? titleSpans[1].textContent.trim() : el.querySelector('.place-title').textContent.trim();
+        const imgEl = el.querySelector('.place-photo');
+        const descEl = el.querySelector('.place-desc');
+        return {
+          id,
+          title,
+          img: imgEl ? imgEl.getAttribute('src') : '',
+          desc: descEl ? descEl.innerHTML : '',
+          lat: parseFloat(el.dataset.lat),
+          lon: parseFloat(el.dataset.lon),
+          radius: parseInt(el.dataset.radius, 10) || 200
+        };
+      }).filter(p => !isNaN(p.id));
+    }
+
+    function safeGet(k, def) { try { return localStorage.getItem(k) || def; } catch (e) { return def; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    let openedSectors = [];
+    try { openedSectors = JSON.parse(safeGet('omsk_opened_sectors', '[]')); } catch (e) { openedSectors = []; }
+    let isDemoMode = safeGet('omsk_demo_mode', '0') === '1';
+    let verifiedAdminPin = '';
+
+    const treePhotosCache = {};
+    const treeShownCount = {};
+    let userProgressData = { added: [], liked: [], shared: [], saved: [] };
+
+    function getPlayerId() {
+      let pid = safeGet('omsk_player_id', '');
+      if (!pid || !pid.startsWith('ID-')) {
+        const digits = pid ? pid.replace(/\D/g, '') : Math.floor(100000 + Math.random() * 900000);
+        pid = 'ID-' + digits;
+        safeSet('omsk_player_id', pid);
+      }
+      return pid;
+    }
+
+    function getPlayerStatus(count) {
+      if (count >= 8) return 'Легенда праздника';
+      if (count >= 5) return 'Почётный гость';
+      if (count >= 2) return 'Новогодний путешественник';
+      return 'Участник';
+    }
+
+    function updateProgressUI() {
+      const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+      setHtml('stat-places', `Побывал в <b>${openedSectors.length}</b> местах`);
+      setHtml('stat-added', `Добавил <b>${userProgressData.added.length}</b> фото`);
+      setHtml('stat-likes', `Лайкнул <b>${userProgressData.liked.length}</b> фото`);
+      setHtml('stat-shares', `Поделился <b>${userProgressData.shared.length}</b> фото`);
+      setHtml('stat-saves', `Сохранил <b>${userProgressData.saved.length}</b> фото`);
+      const stEl = document.getElementById('id-status-text');
+      if (stEl) stEl.textContent = `Статус: ${getPlayerStatus(openedSectors.length)}`;
+    }
+
+    async function loadUserProgressFromServer() {
+      const pid = getPlayerId();
+      try {
+        const res = await fetch(`${API_URL}?action=user_progress&player_id=${encodeURIComponent(pid)}`);
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          userProgressData = {
+            added: Array.isArray(data.added) ? data.added : [],
+            liked: Array.isArray(data.liked) ? data.liked : [],
+            shared: Array.isArray(data.shared) ? data.shared : [],
+            saved: Array.isArray(data.saved) ? data.saved : []
+          };
+          updateProgressUI();
+          rerenderAllTreeGalleries();
+        }
+      } catch (e) {}
+    }
+
+    function renderQRCode(text) {
+      const box = document.getElementById('player-qrcode');
+      if (!box) return;
+      box.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(box, { text: text, width: 170, height: 170, colorDark: '#18353d', colorLight: '#ffffff' });
+      } else {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        s.onload = () => { box.innerHTML = ''; new QRCode(box, { text: text, width: 170, height: 170, colorDark: '#18353d', colorLight: '#ffffff' }); };
+        document.head.appendChild(s);
+      }
+    }
+
+    function initPlayerId() {
+      const pid = getPlayerId();
+      document.getElementById('player-id-title').textContent = pid;
+      document.getElementById('qr-digits').textContent = pid;
+      renderQRCode(pid);
+      updateProgressUI();
+      loadUserProgressFromServer();
+    }
+
+    const SVG_HEART = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+    const SVG_SHARE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`;
+    const SVG_SAVE  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`;
+    const SVG_TRASH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+    function buildPhotoCardHtml(p, showDeleteBtn) {
+      const canDel = showDeleteBtn || !!verifiedAdminPin;
+      const isShared = userProgressData.shared.some(x => String(x.id) === String(p.id)) || !!p.sharedByMe;
+      const isSaved = userProgressData.saved.some(x => String(x.id) === String(p.id)) || !!p.savedByMe;
+      const delHtml = canDel
+        ? `<button type="button" class="photo-del-btn" title="Удалить фото с сайта" onclick="deletePhotoFromSite('${p.id}')">${SVG_TRASH}</button>`
+        : '';
+      return `
+        <div class="photo-card-wrap" data-photo-id="${p.id}">
+          <img class="tree-photo-thumb" src="${p.full || p.thumb}" alt="Открытка" loading="lazy">
+          <div class="photo-actions-bar">
+            <button type="button" class="photo-react-btn ${p.likedByMe ? 'liked' : ''}" data-act="like" onclick="handlePhotoReact('${p.id}', 'like')">
+              ${SVG_HEART}<span class="cnt-like">${Number(p.likes || 0)}</span>
+            </button>
+            <button type="button" class="photo-react-btn ${isShared ? 'shared' : ''}" data-act="share" onclick="handlePhotoReact('${p.id}', 'share')">
+              ${SVG_SHARE}<span class="cnt-share">${Number(p.shares || 0)}</span>
+            </button>
+            <button type="button" class="photo-react-btn ${isSaved ? 'saved' : ''}" data-act="save" onclick="handlePhotoReact('${p.id}', 'save')">
+              ${SVG_SAVE}<span class="cnt-save">${Number(p.saves || 0)}</span>
+            </button>
+            ${delHtml}
+          </div>
+        </div>`;
+    }
+
+    async function fetchTreePhotos(spotId) {
+      const pid = getPlayerId();
+      try {
+        const res = await fetch(`${API_URL}?action=get_photos&spot=${encodeURIComponent(spotId)}&player_id=${encodeURIComponent(pid)}`);
+        const data = await res.json();
+        treePhotosCache[spotId] = Array.isArray(data.photos) ? data.photos : [];
+      } catch (e) { treePhotosCache[spotId] = []; }
+      renderTreeGallery(spotId);
+    }
+
+    function renderTreeGallery(spotId) {
+      const grid = document.getElementById(`tree-grid-${spotId}`);
+      const moreBtn = document.getElementById(`btn-more-${spotId}`);
+      const list = treePhotosCache[spotId] || [];
+      const limit = treeShownCount[spotId] || 3;
+      if (!grid) return;
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="font-size:13px; color:#64748b;">Снимков пока не добавлено. Это ваш шанс сделать это самым первым!</div>`;
+        if (moreBtn) moreBtn.style.display = 'none';
+        return;
+      }
+      grid.innerHTML = list.slice(0, limit).map(p => buildPhotoCardHtml(p, false)).join('');
+      if (moreBtn) moreBtn.style.display = list.length > limit ? 'inline-flex' : 'none';
+    }
+
+    function loadMoreTreePhotos(spotId) {
+      treeShownCount[spotId] = (treeShownCount[spotId] || 3) + 5;
+      renderTreeGallery(spotId);
+    }
+
+       function rerenderAllTreeGalleries() {
+      getDomPlaces().forEach(p => renderTreeGallery(String(p.id)));
+    }
+
+    function findPhotoById(photoId) {
+      for (const sKey of Object.keys(treePhotosCache)) {
+        const hit = (treePhotosCache[sKey] || []).find(p => String(p.id) === String(photoId));
+        if (hit) return hit;
+      }
+      for (const k of ['added', 'liked', 'shared', 'saved']) {
+        const hit = (userProgressData[k] || []).find(p => String(p.id) === String(photoId));
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    function syncPhotoCardsDom(photoObj) {
+      if (!photoObj) return;
+      document.querySelectorAll(`.photo-card-wrap[data-photo-id="${photoObj.id}"]`).forEach(wrap => {
+        const likeBtn = wrap.querySelector('[data-act="like"]');
+        if (likeBtn) likeBtn.classList.toggle('liked', !!photoObj.likedByMe);
+        const shareBtn = wrap.querySelector('[data-act="share"]');
+        if (shareBtn) {
+          const sharedNow = userProgressData.shared.some(x => String(x.id) === String(photoObj.id)) || !!photoObj.sharedByMe;
+          shareBtn.classList.toggle('shared', sharedNow);
+        }
+        const saveBtn = wrap.querySelector('[data-act="save"]');
+        if (saveBtn) {
+          const savedNow = userProgressData.saved.some(x => String(x.id) === String(photoObj.id)) || !!photoObj.savedByMe;
+          saveBtn.classList.toggle('saved', savedNow);
+        }
+        const sL = wrap.querySelector('.cnt-like'); if (sL) sL.textContent = photoObj.likes || 0;
+        const sSh = wrap.querySelector('.cnt-share'); if (sSh) sSh.textContent = photoObj.shares || 0;
+        const sSv = wrap.querySelector('.cnt-save'); if (sSv) sSv.textContent = photoObj.saves || 0;
+      });
+    }
+
+    async function handlePhotoReact(photoId, type) {
+      const pid = getPlayerId();
+      const photoObj = findPhotoById(photoId);
+      const photoUrl = photoObj ? (photoObj.full || photoObj.thumb) : '';
+
+      if (type === 'share') {
+        const shareUrl = 'https://privetgorod.ru/';
+        let shared = false;
+        if (photoUrl && navigator.canShare) {
+          try {
+            const imgResp = await fetch(photoUrl);
+            const blob = await imgResp.blob();
+            const file = new File([blob], `omsk-card-${photoId}.jpg`, { type: blob.type || 'image/jpeg' });
+            if (navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({ files: [file], title: 'С Новым годом, Омск!', url: shareUrl });
+                shared = true;
+              } catch (shareErr) {
+                return; // Пользователь отменил отправку — ничего не красим и не пишем в таблицу
+              }
+            }
+          } catch (fetchErr) {}
+        }
+        if (!shared) {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'С Новым годом, Омск!', url: shareUrl });
+            } catch (shareErr) {
+              return; // Пользователь отменил отправку
+            }
+          } else if (navigator.clipboard) {
+            try { await navigator.clipboard.writeText(shareUrl); alert('Ссылка на сайт скопирована!'); } catch (e) { return; }
+          } else {
+            return;
+          }
+        }
+      }
+
+      if (photoObj) {
+        if (type === 'like') {
+          photoObj.likedByMe = !photoObj.likedByMe;
+          photoObj.likes = Math.max(0, Number(photoObj.likes || 0) + (photoObj.likedByMe ? 1 : -1));
+        } else if (type === 'share' && !userProgressData.shared.some(x => String(x.id) === String(photoId))) {
+          photoObj.shares = Number(photoObj.shares || 0) + 1;
+          photoObj.sharedByMe = true;
+        } else if (type === 'save' && !userProgressData.saved.some(x => String(x.id) === String(photoId))) {
+          photoObj.saves = Number(photoObj.saves || 0) + 1;
+          photoObj.savedByMe = true;
+        }
+        syncPhotoCardsDom(photoObj);
+      }
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'photo_action', photoId: photoId, type: type, playerId: pid })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok' && photoObj && data.photoStats) {
+          photoObj.likes = data.photoStats.likes;
+          photoObj.shares = data.photoStats.shares;
+          photoObj.saves = data.photoStats.saves;
+          photoObj.likedByMe = !!data.likedByMe;
+          syncPhotoCardsDom(photoObj);
+        }
+        await loadUserProgressFromServer();
+        if (activeProgressSection === 'liked' && document.getElementById('modal-progress-list').classList.contains('open')) {
+          renderProgressSectionBody('liked');
+        }
+      } catch (e) {}
+    }
+
+    async function deletePhotoFromSite(photoId) {
+      if (!confirm('Удалить эту открытку с сайта? Действие нельзя отменить.')) return;
+      const pid = getPlayerId();
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_photo', photoId: photoId, playerId: pid, adminPin: verifiedAdminPin })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          Object.keys(treePhotosCache).forEach(sKey => {
+            treePhotosCache[sKey] = (treePhotosCache[sKey] || []).filter(p => String(p.id) !== String(photoId));
+          });
+          rerenderAllTreeGalleries();
+          ['added', 'liked', 'shared', 'saved'].forEach(k => {
+            userProgressData[k] = (userProgressData[k] || []).filter(p => String(p.id) !== String(photoId));
+          });
+          updateProgressUI();
+          if (document.getElementById('modal-progress-list').classList.contains('open')) {
+            renderProgressSectionBody(activeProgressSection);
+          }
+        } else {
+          alert((data && data.message) || 'Не удалось удалить фото');
+        }
+      } catch (e) {
+        alert('Ошибка связи с сервером');
+      }
+    }
+
+    let activeProgressSection = 'places';
+
+    async function openProgressSection(sectionKey) {
+      activeProgressSection = sectionKey;
+      const titles = {
+        places: 'Здесь я уже был',
+        added: 'Мои открытки',
+        liked: 'Мне это нравится',
+        shared: 'Отправил друзьям',
+        saved: 'Мне понравились'
+      };
+      document.getElementById('progress-list-title').textContent = titles[sectionKey] || 'Прогресс';
+      document.getElementById('progress-pdf-bar').style.display = (sectionKey === 'saved') ? 'block' : 'none';
+      openModal('modal-progress-list');
+
+      if (sectionKey !== 'places') {
+        document.getElementById('progress-list-body').innerHTML = '<div class="progress-empty-msg">⏳ Загрузка списка...</div>';
+        await loadUserProgressFromServer();
+      }
+      renderProgressSectionBody(sectionKey);
+    }
+
+    function renderProgressSectionBody(sectionKey) {
+      const body = document.getElementById('progress-list-body');
+      if (!body) return;
+
+      if (sectionKey === 'places') {
+        const visited = getDomPlaces().filter(p => openedSectors.includes(p.id));
+        if (visited.length === 0) {
+          body.innerHTML = '<div class="progress-empty-msg">Вы пока не отметились ни у одной городской ёлки. Откройте раздел «Куда сходить?» и сделайте фото на память!</div>';
+          return;
+        }
+        body.innerHTML = visited.map(p => `
+          <div class="place-item" style="padding:14px 0;">
+            <h3 class="place-title" style="padding:0 0 10px;"><span class="place-num-circle">${p.id}</span><span>${p.title}</span></h3>
+            <img class="place-photo" src="${p.img}" alt="${p.title}">
+            <p class="place-desc" style="padding:10px 0 0;">${p.desc}</p>
+          </div>`).join('');
+        return;
+      }
+
+      const list = userProgressData[sectionKey] || [];
+      if (list.length === 0) {
+        body.innerHTML = '<div class="progress-empty-msg">В этом разделе пока нет открыток.</div>';
+        return;
+      }
+      const isOwnerList = (sectionKey === 'added');
+      body.innerHTML = list.map(p => buildPhotoCardHtml(p, isOwnerList)).join('');
+    }
+
+    let activeCheckinIdx = null;
+    let lastFramedUrl = null;
+    let lastPublishedPhotoId = null;
+    let pendingShareBeforePublish = false;
+
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function openTreeCamera(spotId) {
+      activeCheckinIdx = parseInt(spotId, 10);
+      lastFramedUrl = null;
+      lastPublishedPhotoId = null;
+      pendingShareBeforePublish = false;
+      document.getElementById('photo-step-1').style.display = 'block';
+      document.getElementById('photo-step-2').style.display = 'none';
+      document.getElementById('publish-status-msg').textContent = '';
+      const btn = document.getElementById('btn-publish-site');
+      if (btn) { btn.disabled = false; btn.style.display = 'flex'; }
+      ['camera-file-input', 'gallery-file-input'].forEach(inpId => {
+        const oldInput = document.getElementById(inpId);
+        if (oldInput) {
+          const freshInput = oldInput.cloneNode(true);
+          freshInput.value = '';
+          oldInput.parentNode.replaceChild(freshInput, oldInput);
+        }
+      });
+      const adminGalleryBtn = document.getElementById('btn-admin-gallery-upload');
+      if (adminGalleryBtn) {
+        adminGalleryBtn.style.display = verifiedAdminPin ? 'flex' : 'none';
+      }
+      document.getElementById('geo-status-badge').textContent = '';
+      openModal('modal-photo');
+    }
+
+    function drawDecorQrBadge(ctx, qx, qy, qsz, onReady) {
+      const qrLink = 'https://privetgorod.ru/';
+      const paintBadge = (qrCanvas) => {
+        if (qrCanvas) ctx.drawImage(qrCanvas, qx, qy, qsz, qsz);
+        const cx = qx + qsz / 2, cy = qy + qsz / 2;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, qsz * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+        const s = qsz * 0.011;
+        ctx.translate(cx - 12 * s, cy - 12 * s);
+        ctx.scale(s, s);
+        ctx.fillStyle = '#18353d';
+        ctx.fill(new Path2D('M12 2C7.58 2 4 5.58 4 10c0 5.25 8 12 8 12s8-6.75 8-12c0-4.42-3.58-8-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'));
+        ctx.restore();
+        onReady();
+      };
+      const buildQr = () => {
+        const tmp = document.createElement('div');
+        new QRCode(tmp, { text: qrLink, width: qsz, height: qsz, colorDark: '#18353d', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+        setTimeout(() => paintBadge(tmp.querySelector('canvas')), 30);
+      };
+      if (window.QRCode) buildQr();
+      else {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        s.onload = buildQr; s.onerror = () => paintBadge(null);
+        document.head.appendChild(s);
+      }
+    }
+    function handlePhotoCapture(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const geoBadge = document.getElementById('geo-status-badge');
+      geoBadge.style.color = '#18353d';
+      geoBadge.textContent = '📡 Проверка геопозиции...';
+
+      const finishRender = (geoNote) => {
+        geoBadge.textContent = geoNote;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = async () => {
+            try { await document.fonts.ready; } catch (err) {}
+            const W = 900, H = 1200, pad = 48;
+            const photoSize = W - pad * 2;
+            const c = document.getElementById('framed-photo-canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            const scale = Math.max(photoSize / img.width, photoSize / img.height);
+            const drawW = img.width * scale, drawH = img.height * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(pad, pad, photoSize, photoSize);
+            ctx.clip();
+            ctx.drawImage(img, pad + (photoSize - drawW) / 2, pad + (photoSize - drawH) / 2, drawW, drawH);
+            ctx.restore();
+
+            ctx.strokeStyle = 'rgba(24, 53, 61, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(pad, pad, photoSize, photoSize);
+
+            ctx.fillStyle = '#18353d';
+            ctx.textAlign = 'left';
+            ctx.font = "74px 'CustomShrift', sans-serif";
+            ctx.fillText('С Новым годом', 346, 983);
+            ctx.font = "180px 'CustomShrift', sans-serif";
+            ctx.fillText('ОМСК!', 338, 1115);
+
+            drawDecorQrBadge(ctx, 64, 897, 260, () => {
+              lastFramedUrl = c.toDataURL('image/jpeg', 0.82);
+              document.getElementById('photo-step-1').style.display = 'none';
+              document.getElementById('photo-step-2').style.display = 'block';
+              if (activeCheckinIdx && !openedSectors.includes(activeCheckinIdx)) {
+                openedSectors.push(activeCheckinIdx);
+                safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+                updateProgressUI();
+              }
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      if (isDemoMode || (verifiedAdminPin && e.target && e.target.id === 'gallery-file-input')) {
+        finishRender(verifiedAdminPin ? '🔐 Загрузка администратора: GPS пропущен' : '🧪 Демо-режим: GPS пропущен');
+        return;
+      }
+
+      const placeObj = getDomPlaces().find(p => p.id === activeCheckinIdx);
+      if (!navigator.geolocation) {
+        geoBadge.style.color = '#dc2626';
+        geoBadge.textContent = '❌ Ваш браузер не поддерживает геолокацию.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          if (placeObj) {
+            const dist = calcDistanceMeters(latitude, longitude, placeObj.lat, placeObj.lon);
+            if (dist > placeObj.radius) {
+              geoBadge.style.color = '#dc2626';
+              geoBadge.textContent = `❌ Вы слишком далеко от ёлки (${dist} м при допустимых ${placeObj.radius} м). Подойдите ближе и попробуйте снова.`;
+              return;
+            }
+            finishRender(`📍 Точка подтверждена (расстояние: ${dist} м)`);
+          } else {
+            finishRender(`📍 GPS подтверждён`);
+          }
+        },
+        () => {
+          geoBadge.style.color = '#dc2626';
+          geoBadge.textContent = '❌ Не удалось получить GPS. Включите геолокацию и разрешите доступ.';
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
+    }
+
+    function saveFramedPhoto() {
+      if (!lastFramedUrl) return;
+      const a = document.createElement('a');
+      a.href = lastFramedUrl;
+      a.download = `omsk-spot-${activeCheckinIdx}-${Date.now()}.jpg`;
+      a.click();
+    }
+
+    async function shareFramedPhoto() {
+      if (!lastFramedUrl) return;
+      const siteUrl = 'https://privetgorod.ru/';
+      const uniqueName = `omsk-spot-${activeCheckinIdx}-${Date.now()}.jpg`;
+      const parts = lastFramedUrl.split(',');
+      const raw = atob(parts[1]);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      const file = new File([bytes], uniqueName, { type: 'image/jpeg' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'С Новым годом, Омск!', text: siteUrl });
+        } catch (e) { return; }
+      } else {
+        saveFramedPhoto();
+        alert('Открытка сохранена в загрузки — теперь её можно отправить в любой мессенджер или соцсеть!');
+      }
+
+      if (lastPublishedPhotoId) {
+        handlePhotoReact(lastPublishedPhotoId, 'share');
+      } else {
+        pendingShareBeforePublish = true;
+      }
+    }
+
+    async function publishPhotoToVk() {
+      if (!lastFramedUrl || !activeCheckinIdx) return;
+      const btn = document.getElementById('btn-publish-site');
+      const msg = document.getElementById('publish-status-msg');
+      btn.disabled = true;
+      msg.style.color = '#18353d';
+      msg.textContent = '⏳ Публикуем открытку в альбом города...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upload_photo',
+            spot: String(activeCheckinIdx),
+            playerId: getPlayerId(),
+            imageBase64: lastFramedUrl
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          msg.style.color = '#15803d';
+          msg.textContent = '✓ Открытка добавлена на сайт!';
+          btn.style.display = 'none';
+          if (data.photo) {
+            lastPublishedPhotoId = data.photo.id;
+            treePhotosCache[activeCheckinIdx] = [data.photo, ...(treePhotosCache[activeCheckinIdx] || [])];
+            renderTreeGallery(activeCheckinIdx);
+            userProgressData.added = [data.photo, ...userProgressData.added];
+            updateProgressUI();
+            if (pendingShareBeforePublish && data.photo.id) {
+              pendingShareBeforePublish = false;
+              handlePhotoReact(data.photo.id, 'share');
+            }
+          }
+        } else {
+          msg.style.color = '#dc2626';
+          msg.textContent = '❌ ' + (data.message || 'Ошибка загрузки');
+          btn.disabled = false;
+        }
+      } catch (e) {
+        msg.style.color = '#dc2626';
+        msg.textContent = '❌ Ошибка сети. Попробуйте ещё раз.';
+        btn.disabled = false;
+      }
+    }
+
+    function toggleMenu() {
+      document.getElementById('burger-btn').classList.toggle('open');
+      document.getElementById('main-nav').classList.toggle('open');
+    }
+    function openModal(id) {
+      document.getElementById('burger-btn').classList.remove('open');
+      document.getElementById('main-nav').classList.remove('open');
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      if (id === 'modal-id') {
+        document.getElementById('staff-panel').classList.remove('open');
+      }
+      document.getElementById(id).classList.remove('open');
+    }
+    function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function toggleStaffPanel() {
+      const panel = document.getElementById('staff-panel');
+      if (panel.classList.contains('open')) { panel.classList.remove('open'); return; }
+      if (verifiedAdminPin) { panel.classList.add('open'); return; }
+      document.getElementById('staff-pin-modal-input').value = '';
+      document.getElementById('staff-pin-error').textContent = '';
+      openModal('modal-staff-pin');
+      setTimeout(() => document.getElementById('staff-pin-modal-input').focus(), 100);
+    }
+
+    async function submitStaffPin() {
+      const pin = document.getElementById('staff-pin-modal-input').value.trim();
+      const err = document.getElementById('staff-pin-error');
+      if (!pin) { err.style.color = '#dc2626'; err.textContent = 'Введите пароль'; return; }
+      err.style.color = '#18353d'; err.textContent = '⏳ Проверка пароля...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'check_pin', pin: pin })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          verifiedAdminPin = pin;
+          closeModal('modal-staff-pin');
+          document.getElementById('staff-panel').classList.add('open');
+          rerenderAllTreeGalleries();
+        } else {
+          err.style.color = '#dc2626';
+          err.textContent = '❌ ' + (data.message || 'Неверный пароль');
+        }
+      } catch (e) {
+        err.style.color = '#dc2626';
+        err.textContent = 'Ошибка связи с сервером';
+      }
+    }
+    function downloadKeyFile() {
+      const data = JSON.stringify({ pid: getPlayerId(), opened: openedSectors });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = 'player.key'; a.click();
+    }
+
+    function uploadKeyFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (d.pid) safeSet('omsk_player_id', d.pid);
+          if (Array.isArray(d.opened)) { openedSectors = d.opened; safeSet('omsk_opened_sectors', JSON.stringify(openedSectors)); }
+          initPlayerId();
+          rerenderAllTreeGalleries();
+          alert('Ключ участника восстановлен и синхронизирован с базой!');
+        } catch (err) { alert('Некорректный файл ключа'); }
+      };
+      r.readAsText(f);
+    }
+
+    function toggleDemoMode(enabled) {
+      isDemoMode = enabled;
+      safeSet('omsk_demo_mode', enabled ? '1' : '0');
+    }
+
+    function resetDemoProgress() {
+      isDemoMode = false;
+      safeSet('omsk_demo_mode', '0');
+      const tgl = document.getElementById('demo-mode-toggle');
+      if (tgl) tgl.checked = false;
+      openedSectors = [];
+      try { localStorage.removeItem('omsk_opened_sectors'); } catch (e) {}
+      updateProgressUI();
+    }
+
+    /* === ГЕНЕРАТОР PDF ДЛЯ СОХРАНЁННЫХ ФОТО (А4: КАРТОЧКИ 60x80 И ОТКРЫТКИ 90x120) === */
+    const PRINT_PRESETS = {
+      '60x80':  { w: 60, h: 80,  cols: 3, rows: 3, defaultGap: 5, footerBottom: 8 },
+      '90x120': { w: 90, h: 120, cols: 2, rows: 2, defaultGap: 6, footerBottom: 9 }
+    };
+
+    let printCardsList = [];
+
+    function openPrintPdfModal() {
+      const saved = userProgressData.saved || [];
+      printCardsList = saved.map((p, idx) => ({
+        id: p.id,
+        label: `Открытка №${idx + 1}`,
+        url: p.full || p.thumb,
+        selected: true
+      }));
+      document.getElementById('printModal').classList.add('open');
+      renderPrintThumbs();
+    }
+
+    function closePrintPdfModal() {
+      document.getElementById('printModal').classList.remove('open');
+    }
+
+    function onPrintPresetChange() {
+      const val = document.getElementById('printCardPreset').value;
+      const preset = PRINT_PRESETS[val];
+      if (preset) document.getElementById('printGapInput').value = preset.defaultGap;
+    }
+
+    function toggleAllPrintSelect(flag) {
+      printCardsList.forEach(c => c.selected = flag);
+      renderPrintThumbs();
+    }
+
+    function renderPrintThumbs() {
+      const grid = document.getElementById('printThumbsGrid');
+      const cntEl = document.getElementById('printSelectedCounter');
+      const selCount = printCardsList.filter(c => c.selected).length;
+      if (cntEl) cntEl.textContent = `Отмечено: ${selCount} из ${printCardsList.length} шт.`;
+      if (!grid) return;
+      if (printCardsList.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; font-size:14px; color:#64748b;">Нет сохранённых открыток для печати.</div>';
+        return;
+      }
+      grid.innerHTML = printCardsList.map((c, idx) => `
+        <label class="print-thumb-item ${c.selected ? 'selected' : ''}">
+          <img src="${c.url}" alt="${c.label}" loading="lazy">
+          <div class="print-thumb-footer">
+            <span>${c.label}</span>
+            <input type="checkbox" ${c.selected ? 'checked' : ''} onchange="toggleOnePrintCard(${idx}, this.checked)">
+          </div>
+        </label>`).join('');
+    }
+
+    function toggleOnePrintCard(idx, checked) {
+      if (printCardsList[idx]) printCardsList[idx].selected = checked;
+      renderPrintThumbs();
+    }
+    async function runPrintPdf() {
+      const activeCards = printCardsList.filter(c => c.selected);
+      if (activeCards.length === 0) { alert('Отметьте галочками хотя бы одну открытку для печати.'); return; }
+
+      const wrap = document.getElementById('printSheetsWrap');
+      wrap.innerHTML = '';
+      const preset = PRINT_PRESETS[document.getElementById('printCardPreset').value];
+      const gap = Math.max(0, parseFloat(document.getElementById('printGapInput').value) || 0);
+      const pageW = 210, pageH = 297;
+      const perPage = preset.cols * preset.rows;
+      const totalPages = Math.ceil(activeCards.length / perPage);
+
+      const gridW = preset.cols * preset.w + (preset.cols - 1) * gap;
+      const gridH = preset.rows * preset.h + (preset.rows - 1) * gap;
+      const startX = (pageW - gridW) / 2;
+      const startY = (pageH - gridH) / 2;
+      const cropOffset = 1.2, cropLen = 5.0;
+      const maxInnerTick = gap > 0 ? Math.max(0.8, gap / 2 - 0.3) : 0;
+
+      for (let p = 0; p < totalPages; p++) {
+        const sheet = document.createElement('div');
+        sheet.className = 'a4-sheet';
+        const pageCards = activeCards.slice(p * perPage, (p + 1) * perPage);
+        let svgLines = '';
+
+        pageCards.forEach((card, idx) => {
+          const r = Math.floor(idx / preset.cols);
+          const c = idx % preset.cols;
+          const x = startX + c * (preset.w + gap);
+          const y = startY + r * (preset.h + gap);
+
+          const slot = document.createElement('div');
+          slot.className = 'a4-card-slot';
+          slot.style.left = `${x}mm`; slot.style.top = `${y}mm`;
+          slot.style.width = `${preset.w}mm`; slot.style.height = `${preset.h}mm`;
+
+          const img = document.createElement('img');
+          img.src = card.url; img.alt = card.label;
+          slot.appendChild(img);
+          sheet.appendChild(slot);
+
+          const lL = (c === 0) ? cropLen : Math.min(cropLen, maxInnerTick);
+          const lR = (c === preset.cols - 1) ? cropLen : Math.min(cropLen, maxInnerTick);
+          const lT = (r === 0) ? cropLen : Math.min(cropLen, maxInnerTick);
+          const lB = (r === preset.rows - 1) ? cropLen : Math.min(cropLen, maxInnerTick);
+          const x1 = x, x2 = x + preset.w, y1 = y, y2 = y + preset.h;
+
+          if (lL > 0) svgLines += `<line x1="${x1 - cropOffset - lL}" y1="${y1}" x2="${x1 - cropOffset}" y2="${y1}" />`;
+          if (lT > 0) svgLines += `<line x1="${x1}" y1="${y1 - cropOffset - lT}" x2="${x1}" y2="${y1 - cropOffset}" />`;
+          if (lR > 0) svgLines += `<line x1="${x2 + cropOffset}" y1="${y1}" x2="${x2 + cropOffset + lR}" y2="${y1}" />`;
+          if (lT > 0) svgLines += `<line x1="${x2}" y1="${y1 - cropOffset - lT}" x2="${x2}" y2="${y1 - cropOffset}" />`;
+          if (lL > 0) svgLines += `<line x1="${x1 - cropOffset - lL}" y1="${y2}" x2="${x1 - cropOffset}" y2="${y2}" />`;
+          if (lB > 0) svgLines += `<line x1="${x1}" y1="${y2 + cropOffset}" x2="${x1}" y2="${y2 + cropOffset + lB}" />`;
+          if (lR > 0) svgLines += `<line x1="${x2 + cropOffset}" y1="${y2}" x2="${x2 + cropOffset + lR}" y2="${y2}" />`;
+          if (lB > 0) svgLines += `<line x1="${x2}" y1="${y2 + cropOffset}" x2="${x2}" y2="${y2 + cropOffset + lB}" />`;
+        });
+
+        const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svgEl.setAttribute('class', 'a4-crop-svg');
+        svgEl.setAttribute('viewBox', `0 0 ${pageW} ${pageH}`);
+        svgEl.innerHTML = `<g stroke="#334155" stroke-width="0.15" stroke-linecap="butt">${svgLines}</g>`;
+        sheet.appendChild(svgEl);
+
+        const footer = document.createElement('div');
+        footer.className = 'a4-page-footer';
+        footer.style.bottom = `${preset.footerBottom}mm`;
+        footer.textContent = `Страница ${p + 1} из ${totalPages}  •  С Новым годом, Омск!`;
+        sheet.appendChild(footer);
+        wrap.appendChild(sheet);
+      }
+
+      const imgs = [...wrap.querySelectorAll('img')];
+      await Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = r; im.onerror = r; })));
+      window.print();
+    }
+
+    document.getElementById('postcard-grid').onclick = () => openModal('modal-places');
+    const demoTgl = document.getElementById('demo-mode-toggle');
+    if (demoTgl) demoTgl.checked = isDemoMode;
+
+    function openPhotoCheckin(spotId) {
+      openTreeCamera(spotId);
+    }
+
+    initPlayerId();
+    getDomPlaces().forEach(p => {
+      treeShownCount[String(p.id)] = 3;
+      fetchTreePhotos(String(p.id));
+    });
+  </script>
+</body>
+</html>
+
+
+
