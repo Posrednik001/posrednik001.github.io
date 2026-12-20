@@ -1222,14 +1222,12 @@ function getDomPlaces() {
         3: '🥉 Топ дня • 3 место'
       };
       const badgeHtml = (!showDeleteBtn && p.topRank && rankLabels[p.topRank])
-        ? `<div style="position:absolute; right:5%; bottom:2.2%; z-index:4; display:inline-flex; align-items:center; gap:4px; background:#18353d; color:#fbbf24; font-size:11px; font-weight:700; line-height:1; padding:4px 10px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.2); pointer-events:none;">${rankLabels[p.topRank]}</div>`
+        ? `<div style="width:100%; display:flex; align-items:center; justify-content:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; color:#18353d; font-size:13px; font-weight:700; padding:8px 12px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">${rankLabels[p.topRank]}</div>`
         : '';
       return `
         <div class="photo-card-wrap" data-photo-id="${p.id}">
-          <div style="position:relative; width:100%;">
-            <img class="tree-photo-thumb" src="${p.full || p.thumb}" alt="Открытка" loading="lazy">
-            ${badgeHtml}
-          </div>
+          <img class="tree-photo-thumb" src="${p.full || p.thumb}" alt="Открытка" loading="lazy">
+          ${badgeHtml}
           <div class="photo-actions-bar">
             <button type="button" class="photo-react-btn ${p.likedByMe ? 'liked' : ''}" data-act="like" onclick="handlePhotoReact('${p.id}', 'like')">
               ${SVG_HEART}<span class="cnt-like">${Number(p.likes || 0)}</span>
