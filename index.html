@@ -1031,8 +1031,8 @@ function getDomPlaces() {
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
     let openedSectors = [];
-    try { openedSectors = JSON.parse(safeGet('omsk_opened_sectors', '[]')); } catch (e) { openedSectors = []; }
-    let isDemoMode = safeGet('omsk_demo_mode', '0') === '1';
+    try { openedSectors = JSON.parse(safeGet('ny2027_opened_sectors', '[]')); } catch (e) { openedSectors = []; }
+    let isDemoMode = safeGet('ny2027_demo_mode', '0') === '1';
     let verifiedAdminPin = '';
 
     const treePhotosCache = {};
@@ -1475,9 +1475,10 @@ function getDomPlaces() {
               lastFramedUrl = c.toDataURL('image/jpeg', 0.82);
               document.getElementById('photo-step-1').style.display = 'none';
               document.getElementById('photo-step-2').style.display = 'block';
-              if (activeCheckinIdx && !openedSectors.includes(activeCheckinIdx)) {
+              const isGalleryAdmin = verifiedAdminPin && e.target && e.target.id === 'gallery-file-input';
+              if (!isGalleryAdmin && activeCheckinIdx && !openedSectors.includes(activeCheckinIdx)) {
                 openedSectors.push(activeCheckinIdx);
-                safeSet('omsk_opened_sectors', JSON.stringify(openedSectors));
+                safeSet('ny2027_opened_sectors', JSON.stringify(openedSectors));
                 updateProgressUI();
               }
             });
@@ -1668,7 +1669,8 @@ function getDomPlaces() {
         try {
           const d = JSON.parse(ev.target.result);
           if (d.pid) safeSet('omsk_player_id', d.pid);
-          if (Array.isArray(d.opened)) { openedSectors = d.opened; safeSet('omsk_opened_sectors', JSON.stringify(openedSectors)); }
+
+          if (Array.isArray(d.opened)) { openedSectors = d.opened; safeSet('ny2027_opened_sectors', JSON.stringify(openedSectors)); }
           initPlayerId();
           rerenderAllTreeGalleries();
           alert('Ключ участника восстановлен и синхронизирован с базой!');
@@ -1679,16 +1681,16 @@ function getDomPlaces() {
 
     function toggleDemoMode(enabled) {
       isDemoMode = enabled;
-      safeSet('omsk_demo_mode', enabled ? '1' : '0');
+      safeSet('ny2027_demo_mode', enabled ? '1' : '0');
     }
 
     function resetDemoProgress() {
       isDemoMode = false;
-      safeSet('omsk_demo_mode', '0');
+      safeSet('ny2027_demo_mode', '0');
       const tgl = document.getElementById('demo-mode-toggle');
       if (tgl) tgl.checked = false;
       openedSectors = [];
-      try { localStorage.removeItem('omsk_opened_sectors'); } catch (e) {}
+      try { localStorage.removeItem('ny2027_opened_sectors'); } catch (e) {}
       updateProgressUI();
     }
 
