@@ -978,13 +978,14 @@
       <h2>Формируем PDF</h2>
       <p class="print-hint">Выберите размер тип печати - открытка или коллекционная карточка, отметьте в собранной коллекеции галочками файлы которые хотите распечат и нажмите на кнопку ниже. После этого сервис сформирует PDF-файл, который вы сможете скачать и отдать его на распечатку в любую полиграфическую контору.</p>
 
-      <div class="print-controls-grid">
-        <label class="print-field">Формат печати листе А4
+      <div class="print-controls-grid" style="grid-template-columns: 1fr;">
+        <label class="print-field">Формат печати на листе А4
           <select id="printCardPreset" onchange="onPrintPresetChange()">
             <option value="60x80">Карточки (60×80 мм)</option>
             <option value="90x120">Открытки (90×120 мм)</option>
           </select>
         </label>
+        <input type="hidden" id="printGapInput" value="5">
       </div>
 
       <button type="button" class="action-btn" style="width:100%; justify-content:center; padding:12px 16px; font-size:15px; background:#15803d;" onclick="runPrintPdf()">🖨 Сформировать PDF</button>
