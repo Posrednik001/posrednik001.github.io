@@ -1217,17 +1217,19 @@ function getDomPlaces() {
         ? `<button type="button" class="photo-del-btn" title="Удалить фото с сайта" onclick="deletePhotoFromSite('${p.id}')">${SVG_TRASH}</button>`
         : '';
       const rankLabels = {
-        1: '🥇 Лидер дня (1 место)',
-        2: '🥈 Топ дня (2 место)',
-        3: '🥉 Топ дня (3 место)'
+        1: '🥇 Лидер дня • 1 место',
+        2: '🥈 Топ дня • 2 место',
+        3: '🥉 Топ дня • 3 место'
       };
       const badgeHtml = (!showDeleteBtn && p.topRank && rankLabels[p.topRank])
-        ? `<div style="display:inline-flex; align-items:center; gap:6px; align-self:flex-start; background:#18353d; color:#fbbf24; font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:20px;">${rankLabels[p.topRank]}</div>`
+        ? `<div style="position:absolute; right:5%; bottom:2.2%; z-index:4; display:inline-flex; align-items:center; gap:4px; background:#18353d; color:#fbbf24; font-size:11px; font-weight:700; line-height:1; padding:4px 10px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.2); pointer-events:none;">${rankLabels[p.topRank]}</div>`
         : '';
       return `
         <div class="photo-card-wrap" data-photo-id="${p.id}">
-          ${badgeHtml}
-          <img class="tree-photo-thumb" src="${p.full || p.thumb}" alt="Открытка" loading="lazy">
+          <div style="position:relative; width:100%;">
+            <img class="tree-photo-thumb" src="${p.full || p.thumb}" alt="Открытка" loading="lazy">
+            ${badgeHtml}
+          </div>
           <div class="photo-actions-bar">
             <button type="button" class="photo-react-btn ${p.likedByMe ? 'liked' : ''}" data-act="like" onclick="handlePhotoReact('${p.id}', 'like')">
               ${SVG_HEART}<span class="cnt-like">${Number(p.likes || 0)}</span>
