@@ -1216,8 +1216,17 @@ function getDomPlaces() {
       const delHtml = canDel
         ? `<button type="button" class="photo-del-btn" title="Удалить фото с сайта" onclick="deletePhotoFromSite('${p.id}')">${SVG_TRASH}</button>`
         : '';
+      const rankLabels = {
+        1: '🥇 Лидер дня (1 место)',
+        2: '🥈 Топ дня (2 место)',
+        3: '🥉 Топ дня (3 место)'
+      };
+      const badgeHtml = (!showDeleteBtn && p.topRank && rankLabels[p.topRank])
+        ? `<div style="display:inline-flex; align-items:center; gap:6px; align-self:flex-start; background:#18353d; color:#fbbf24; font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:20px;">${rankLabels[p.topRank]}</div>`
+        : '';
       return `
         <div class="photo-card-wrap" data-photo-id="${p.id}">
+          ${badgeHtml}
           <img class="tree-photo-thumb" src="${p.full || p.thumb}" alt="Открытка" loading="lazy">
           <div class="photo-actions-bar">
             <button type="button" class="photo-react-btn ${p.likedByMe ? 'liked' : ''}" data-act="like" onclick="handlePhotoReact('${p.id}', 'like')">
