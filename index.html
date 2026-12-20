@@ -248,16 +248,19 @@
     }
     .place-photo-wrap { padding: 0 35px; }
     .place-photo { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 12px; display: block; background: #e2e8f0; }
-    /* Окно локаций: шапка высотой 70px вровень с верхним меню */
-    #modal-places .modal-window { padding-top: 0; overflow: visible; }
+    /* Окно локаций: шапка высотой 70px вплотную к верху экрана */
+    #modal-places { padding-top: 0; }
+    #modal-places .modal-window { padding-top: 0; border-radius: 0 0 16px 16px; overflow: visible; }
     #modal-places .modal-header-pad { display: none; }
-    #modal-places .modal-close { top: 16px; right: 16px; }
+    #modal-places .modal-close {
+      top: 16px;
+      right: max(16px, calc(50vw - 259px));
+    }
     .places-sticky-nav {
       position: sticky; top: 0; z-index: 25;
-      height: 70px;
+      height: 70px !important;
       background: #ffffff;
-      border-radius: 16px 16px 0 0;
-      padding: 0 68px 0 20px;
+      padding: 0 64px 0 20px !important;
       border-bottom: 1px solid #e2e8f0;
       display: flex; align-items: center; gap: 8px; overflow-x: auto;
       scrollbar-width: none; -ms-overflow-style: none;
@@ -1914,26 +1917,38 @@ function getDomPlaces() {
         const title = spans.length > 1 ? spans[1].textContent.trim() : '';
         return `<button type="button" class="place-anchor-chip" data-target="${card.id}">${num}. ${title}</button>`;
       }).join('');
-
       const chips = Array.from(nav.querySelectorAll('.place-anchor-chip'));
+      let isJumping = false;
+      let jumpTimer = null;
+
+      const centerChipInNav = (chip) => {
+        const leftPos = chip.offsetLeft - (nav.clientWidth / 2) + (chip.offsetWidth / 2);
+        nav.scrollTo({ left: Math.max(0, leftPos), behavior: 'smooth' });
+      };
 
       chips.forEach(chip => {
         chip.onclick = (e) => {
+          e.preventDefault();
           e.stopPropagation();
           const target = document.getElementById(chip.dataset.target);
           if (!target) return;
+
+          isJumping = true;
+          clearTimeout(jumpTimer);
+          jumpTimer = setTimeout(() => { isJumping = false; }, 700);
+
           chips.forEach(c => c.classList.remove('active'));
           chip.classList.add('active');
-          const navCenter = chip.offsetLeft - (nav.clientWidth / 2) + (chip.offsetWidth / 2);
-          nav.scrollTo({ left: Math.max(0, navCenter), behavior: 'smooth' });
-          const modalRect = modal.getBoundingClientRect();
-          const targetRect = target.getBoundingClientRect();
-          const targetTop = modal.scrollTop + (targetRect.top - modalRect.top) - nav.offsetHeight;
-          modal.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+          centerChipInNav(chip);
+
+          const winTop = modal.querySelector('.modal-window').offsetTop;
+          const destY = Math.max(0, winTop + target.offsetTop - nav.offsetHeight);
+          modal.scrollTo({ top: destY, behavior: 'smooth' });
         };
       });
 
       const updateActiveChipOnScroll = () => {
+        if (isJumping) return;
         const navBottom = nav.getBoundingClientRect().bottom;
         let currentId = cards[0].id;
         for (const card of cards) {
@@ -1945,7 +1960,7 @@ function getDomPlaces() {
           const isAct = c.dataset.target === currentId;
           if (isAct && !c.classList.contains('active')) {
             c.classList.add('active');
-            c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            centerChipInNav(c);
           } else if (!isAct) {
             c.classList.remove('active');
           }
