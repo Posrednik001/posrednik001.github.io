@@ -975,28 +975,25 @@
   <div class="print-modal" id="printModal" onclick="if(event.target.id==='printModal') closePrintPdfModal()">
     <button class="modal-close" onclick="closePrintPdfModal()">&times;</button>
     <div class="print-window">
-      <h2>Печать открыток (А4)</h2>
-      <p class="print-hint">Выберите размер печати и отметьте галочками сохранённые открытки — мы разложим их на листы А4 с метками для ровной обрезки.</p>
+      <h2>Формируем PDF</h2>
+      <p class="print-hint">Выберите размер тип печати - открытка или коллекционная карточка, отметьте в собранной коллекеции галочками файлы которые хотите распечат и нажмите на кнопку ниже. После этого сервис сформирует PDF-файл, который вы сможете скачать и отдать его на распечатку в любую полиграфическую контору.</p>
 
       <div class="print-controls-grid">
-        <label class="print-field">Формат на листе А4:
+        <label class="print-field">Формат печати листе А4
           <select id="printCardPreset" onchange="onPrintPresetChange()">
             <option value="60x80">Карточки (60×80 мм)</option>
             <option value="90x120">Открытки (90×120 мм)</option>
           </select>
         </label>
-        <label class="print-field">Зазор (мм):
-          <input type="number" id="printGapInput" value="5" min="0" max="15" step="0.5">
-        </label>
       </div>
 
-      <button type="button" class="action-btn" style="width:100%; justify-content:center; padding:12px 16px; font-size:15px; background:#15803d;" onclick="runPrintPdf()">🖨 Сформировать PDF / Печать</button>
+      <button type="button" class="action-btn" style="width:100%; justify-content:center; padding:12px 16px; font-size:15px; background:#15803d;" onclick="runPrintPdf()">🖨 Сформировать PDF</button>
 
       <div class="print-selector-header">
         <div style="font-weight:700; font-size:13.5px;" id="printSelectedCounter">Отмечено: 0 шт.</div>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="tool-btn" style="padding:6px 10px; min-width:auto; font-size:12.5px;" onclick="toggleAllPrintSelect(true)">Все</button>
-          <button type="button" class="tool-btn" style="padding:6px 10px; min-width:auto; font-size:12.5px;" onclick="toggleAllPrintSelect(false)">Снять</button>
+          <button type="button" class="tool-btn" style="padding:6px 10px; min-width:auto; font-size:12.5px;" onclick="toggleAllPrintSelect(true)">Выбрать все</button>
+          <button type="button" class="tool-btn" style="padding:6px 10px; min-width:auto; font-size:12.5px;" onclick="toggleAllPrintSelect(false)">Отсменить</button>
         </div>
       </div>
 
