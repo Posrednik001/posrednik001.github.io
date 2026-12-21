@@ -5,6 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>С новым годом, Омск!</title>
   <style>
+
+        /* Адаптация под системную капсулу ВКонтакте (только внутри VK Mini App) */
+    html.is-vk-app .top-menu {
+      height: 116px;
+      padding-top: 46px;
+    }
+    html.is-vk-app .main-nav {
+      top: 116px;
+    }
+    html.is-vk-app #modal-places .places-sticky-nav {
+      height: 116px !important;
+      padding-top: 46px !important;
+    }
+    html.is-vk-app #modal-places .modal-close {
+      top: 62px;
+    }
+    html.is-vk-app .modal-window {
+      margin-top: 46px;
+    }
+    html.is-vk-app #modal-places .modal-window {
+      margin-top: 0;
+    }
+    @media (min-width: 721px) {
+      html.is-vk-app .top-menu { height: 70px; padding-top: 0; }
+      html.is-vk-app .main-nav { top: 70px; }
+      html.is-vk-app #modal-places .places-sticky-nav { height: 70px !important; padding-top: 0 !important; }
+      html.is-vk-app #modal-places .modal-close { top: 16px; }
+      html.is-vk-app .modal-window { margin-top: 0; }
+    }
+
     /* === БЛОК 1: БАЗА И ФОН СТРАНИЦЫ === */
     @font-face {
       font-family: 'CustomShrift';
@@ -502,6 +532,9 @@
 
   <script>
     (function() {
+      if (location.search.indexOf('vk_app_id=') !== -1 || location.search.indexOf('vk_platform=') !== -1 || window.parent !== window) {
+        document.documentElement.classList.add('is-vk-app');
+      }
       var s = document.createElement('script');
       s.src = ['https:/', 'unpkg.com', '@vkontakte', 'vk-bridge', 'dist', 'browser.min.js'].join('/');
       s.onload = function() {
