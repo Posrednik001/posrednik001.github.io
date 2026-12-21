@@ -6,27 +6,77 @@
   <title>С новым годом, Омск!</title>
   <style>
 
-        /* Адаптация под системную капсулу ВКонтакте (только внутри VK Mini App) */
-    html.is-vk-app .top-menu {
-      height: 116px;
-      padding-top: 46px;
+    /* Адаптация под системную капсулу ВКонтакте (единый 2-этажный блок справа сверху) */
+    @media (max-width: 720px) {
+      html.is-vk-app .top-menu {
+        height: 76px;
+        padding-right: 108px;
+      }
+      html.is-vk-app .main-nav {
+        top: 76px;
+      }
+      html.is-vk-app .header-actions {
+        position: fixed;
+        top: 40px;
+        right: 8px;
+        z-index: 95;
+        width: 92px;
+        height: 32px;
+        gap: 0;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+      }
+      html.is-vk-app .id-btn,
+      html.is-vk-app .burger-btn {
+        width: 50%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: #ffffff;
+      }
+      html.is-vk-app .id-btn {
+        border-right: 1px solid rgba(255, 255, 255, 0.28);
+      }
+        html.is-vk-app .burger-btn span {
+        display: none;
+      }
+        display: none;
+      }
+      html.is-vk-app .burger-btn::after {
+        content: '+';
+        font-family: Arial, sans-serif;
+        font-size: 22px;
+        font-weight: 400;
+        line-height: 1;
+        color: #ffffff;
+      }
+      html.is-vk-app .burger-btn.is-open::after {
+        content: '−';
+      }
+      html.is-vk-app #modal-places .places-sticky-nav {
+        height: 76px !important;
+        padding-right: 108px !important;
+      }
+      html.is-vk-app #modal-places .modal-close {
+        top: 40px;
+        right: 8px;
+        width: 92px;
+        height: 32px;
+        border: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 0 0 16px 16px;
+        background: #2c4a52;
+        color: #ffffff;
+        font-size: 20px;
+      }
     }
-    html.is-vk-app .main-nav {
-      top: 116px;
-    }
-    html.is-vk-app #modal-places .places-sticky-nav {
-      height: 116px !important;
-      padding-top: 46px !important;
-    }
-    html.is-vk-app #modal-places .modal-close {
-      top: 62px;
-    }
-    html.is-vk-app .modal-window {
-      margin-top: 46px;
-    }
-    html.is-vk-app #modal-places .modal-window {
-      margin-top: 0;
-    }
+
+
     @media (min-width: 721px) {
       html.is-vk-app .top-menu { height: 70px; padding-top: 0; }
       html.is-vk-app .main-nav { top: 70px; }
@@ -1750,13 +1800,17 @@ function getDomPlaces() {
         btn.disabled = false;
       }
     }
-
     function toggleMenu() {
-      document.getElementById('burger-btn').classList.toggle('open');
-      document.getElementById('main-nav').classList.toggle('open');
+      const btn = document.getElementById('burger-btn');
+      const nav = document.getElementById('main-nav');
+      const isOpen = nav.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      btn.classList.toggle('is-open', isOpen);
     }
     function openModal(id) {
-      document.getElementById('burger-btn').classList.remove('open');
+      const btn = document.getElementById('burger-btn');
+      btn.classList.remove('open');
+      btn.classList.remove('is-open');
       document.getElementById('main-nav').classList.remove('open');
       document.getElementById(id).classList.add('open');
     }
