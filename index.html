@@ -501,11 +501,22 @@
   <meta name="twitter:description" content="Отмечайтесь у городских ёлок Омска, создавайте праздничные открытки и собирайте собственную зимнюю коллекцию.">
 
   <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = ['https:/', 'unpkg.com', '@vkontakte', 'vk-bridge', 'dist', 'browser.min.js'].join('/');
+      s.onload = function() {
+        if (window.vkBridge) {
+          vkBridge.send('VKWebAppInit').catch(function() {});
+        }
+      };
+      document.head.appendChild(s);
+    })();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' });
     }
   </script>
 </head>
+
 <body>
   <span style="font-family:'CustomShrift'; position:absolute; opacity:0; pointer-events:none;">Привет из Омска!</span>
 
