@@ -9,7 +9,7 @@
     /* Адаптация под системную капсулу ВКонтакте (общая подложка + 2 раздельные капсулы) */
     .vk-capsule-dock { display: none; }
     @media (max-width: 720px) {
-      html.is-vk-app .top-menu {
+        html.is-vk-app .top-menu {
         height: 84px;
         padding-right: 112px;
       }
@@ -30,15 +30,6 @@
         z-index: 94;
         pointer-events: none;
       }
-      html.is-vk-app .vk-capsule-dock::before {
-        content: '';
-        position: absolute;
-        top: 39px;
-        left: 12px;
-        right: 12px;
-        height: 1px;
-        background: rgba(255, 255, 255, 0.32);
-      }
       /* Нижняя серая полупрозрачная капсула со скруглением со всех сторон */
       html.is-vk-app .header-actions {
         position: fixed;
@@ -54,6 +45,16 @@
         border-radius: 8px !important;
         overflow: hidden;
       }
+      /* Вертикальная белая линия с разрывом между кнопками ID и + */
+      html.is-vk-app .id-btn::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 4px;
+        bottom: 4px;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.35);
+      }
       html.is-vk-app .id-btn,
       html.is-vk-app .burger-btn {
         width: 50%;
@@ -65,16 +66,16 @@
         color: #ffffff;
         position: relative;
       }
-      /* Вертикальная белая линия с разрывом между кнопками ID и + */
-      html.is-vk-app .id-btn::after {
+      html.is-vk-app .vk-capsule-dock::before {
         content: '';
         position: absolute;
-        right: 0;
-        top: 5px;
-        bottom: 5px;
-        width: 1px;
-        background: rgba(255, 255, 255, 0.35);
+        top: 39px;
+        left: 12px;
+        right: 12px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.32);
       }
+
       /* Заголовок и балун */
       .brand-text { 
         font-size: 24px !important;
