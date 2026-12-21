@@ -6,27 +6,52 @@
   <title>С новым годом, Омск!</title>
   <style>
 
-    /* Адаптация под системную капсулу ВКонтакте (единый 2-этажный блок справа сверху) */
+    /* Адаптация под системную капсулу ВКонтакте (общая подложка + 2 раздельные капсулы) */
+    .vk-capsule-dock { display: none; }
     @media (max-width: 720px) {
       html.is-vk-app .top-menu {
-        height: 76px;
-        padding-right: 108px;
+        height: 84px;
+        padding-right: 112px;
       }
       html.is-vk-app .main-nav {
-        top: 76px;
+        top: 84px;
       }
+      /* Общая скруглённая подложка нашего цвета под обеими капсулами с горизонтальной чертой по центру */
+      html.is-vk-app .vk-capsule-dock {
+        display: block;
+        position: fixed;
+        top: 3px;
+        right: 3px;
+        width: 102px;
+        height: 78px;
+        background: #18353d;
+        border-radius: 18px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        z-index: 94;
+        pointer-events: none;
+      }
+      html.is-vk-app .vk-capsule-dock::before {
+        content: '';
+        position: absolute;
+        top: 39px;
+        left: 12px;
+        right: 12px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.32);
+      }
+      /* Нижняя серая полупрозрачная капсула со скруглением со всех сторон */
       html.is-vk-app .header-actions {
         position: fixed;
-        top: 40px;
+        top: 44px;
         right: 8px;
         z-index: 95;
         width: 92px;
         height: 32px;
         gap: 0;
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.16);
         backdrop-filter: blur(8px);
-        border-top: 1px solid rgba(255, 255, 255, 0.28);
-        border-radius: 0 0 16px 16px;
+        border: none;
+        border-radius: 16px;
         overflow: hidden;
       }
       html.is-vk-app .id-btn,
@@ -38,44 +63,52 @@
         background: transparent;
         box-shadow: none;
         color: #ffffff;
+        position: relative;
       }
-      html.is-vk-app .id-btn {
-        border-right: 1px solid rgba(255, 255, 255, 0.28);
+      /* Вертикальная белая линия с разрывом между кнопками ID и + */
+      html.is-vk-app .id-btn::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 7px;
+        bottom: 7px;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.35);
       }
-        html.is-vk-app .burger-btn span {
-        display: none;
-      }
+      html.is-vk-app .burger-btn span {
         display: none;
       }
       html.is-vk-app .burger-btn::after {
         content: '+';
         font-family: Arial, sans-serif;
-        font-size: 22px;
-        font-weight: 400;
+        font-size: 26px;
+        font-weight: 300;
         line-height: 1;
         color: #ffffff;
       }
       html.is-vk-app .burger-btn.is-open::after {
         content: '−';
       }
+      /* Окно локаций и закрытие модальных окон в том же стиле */
       html.is-vk-app #modal-places .places-sticky-nav {
-        height: 76px !important;
-        padding-right: 108px !important;
+        height: 84px !important;
+        padding-right: 112px !important;
       }
-      html.is-vk-app #modal-places .modal-close {
-        top: 40px;
-        right: 8px;
-        width: 92px;
-        height: 32px;
-        border: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.28);
-        border-radius: 0 0 16px 16px;
-        background: #2c4a52;
-        color: #ffffff;
-        font-size: 20px;
+      html.is-vk-app .modal-close {
+        top: 44px !important;
+        right: 8px !important;
+        width: 92px !important;
+        height: 32px !important;
+        border: none !important;
+        border-radius: 16px !important;
+        background: rgba(255, 255, 255, 0.16) !important;
+        backdrop-filter: blur(8px);
+        color: #ffffff !important;
+        font-size: 24px !important;
+        font-weight: 300;
+        box-shadow: 0 0 0 5px #18353d !important;
       }
     }
-
 
     @media (min-width: 721px) {
       html.is-vk-app .top-menu { height: 70px; padding-top: 0; }
@@ -622,6 +655,7 @@
         <a href="#" class="nav-link" onclick="openModal('modal-partners'); return false;">Наши партнёры</a>
       </nav>
 
+      <div class="vk-capsule-dock" aria-hidden="true"></div>
       <div class="header-actions">
         <button type="button" class="id-btn" aria-label="Карта участника ID" onclick="openModal('modal-id')">ID</button>
         <button type="button" class="burger-btn" id="burger-btn" aria-label="Меню" onclick="toggleMenu()">
