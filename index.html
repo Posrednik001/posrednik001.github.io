@@ -36,11 +36,11 @@
         position: fixed;
         top: 44px;
         right: 10px;
-        z-index: 95;
+        z-index: 165;
         width: 88px;
         height: 32px;
         gap: 0;
-        background-color: rgb(128 128 128, 0) !important;
+        background-color: transparent !important;
         backdrop-filter: blur(8px);
         border: none;
         border-radius: 9px !important;
@@ -720,7 +720,6 @@
        <a href="#" class="nav-link" onclick="openModal('modal-places'); return false;">Куда стоит сходить</a>
       </nav>
 
-      <div class="vk-capsule-dock" aria-hidden="true"></div>
       <div class="header-actions">
         <button type="button" class="id-btn" aria-label="Карта участника ID" onclick="openModal('modal-id')">ID</button>
         <button type="button" class="burger-btn" id="burger-btn" aria-label="Меню" onclick="toggleMenu()">
@@ -2298,7 +2297,7 @@ function getDomPlaces() {
       }
     }
 
-    initRotatingBackground();
+     initRotatingBackground();
     initPlayerId();
     initPlacesEnhancements();
     getDomPlaces().forEach(p => {
@@ -2306,8 +2305,10 @@ function getDomPlaces() {
       fetchTreePhotos(String(p.id));
     });
   </script>
+  <div class="vk-capsule-dock" aria-hidden="true"></div>
 </body>
 </html>
+
 
 
 
