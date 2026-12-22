@@ -16,6 +16,12 @@
       html.is-vk-app .main-nav {
         top: 84px;
       }
+      html.is-vk-app .top-menu {
+        z-index: auto !important;
+      }
+      html.is-vk-app .main-nav {
+        z-index: 150 !important;
+      }
       /* Общая скруглённая подложка нашего цвета под обеими капсулами с горизонтальной чертой по центру */
       html.is-vk-app .vk-capsule-dock {
         display: block;
@@ -28,7 +34,7 @@
         border-radius: 9px;
         border: solid 0px #ffffff;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-        z-index: 160;
+        z-index: 105;
         pointer-events: none;
       }
       /* Нижняя серая полупрозрачная капсула со скруглением со всех сторон */
@@ -40,7 +46,7 @@
         width: 88px;
         height: 32px;
         gap: 0;
-        background-color: transparent !important;
+        background-color: rgba(255, 255, 255, 0.1) !important;
         backdrop-filter: blur(8px);
         border: none;
         border-radius: 9px !important;
@@ -54,7 +60,7 @@
         height: 32px !important;
         border: none !important;
         border-radius: 9px !important;
-        background-color: transparent !important;
+        background-color: rgba(255, 255, 255, 0.1) !important;
         backdrop-filter: blur(8px);
         color: transparent !important;
         font-size: 0 !important;
@@ -101,6 +107,20 @@
       }
       .pin-box { padding-top: 5px !important;;
       }
+      /* Рисуем общую синюю подложку прямо под кнопкой закрытия каждого модального окна */
+      html.is-vk-app .modal-close::before {
+        content: '';
+        position: fixed;
+        top: 3px;
+        right: 3px;
+        width: 100px;
+        height: 78px;
+        background: #18353d;
+        border-radius: 9px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        z-index: -1;
+        pointer-events: none;
+      }
       /* Окно локаций и закрытие модальных окон в том же стиле */
       html.is-vk-app #modal-places {
         padding-left: 0 !important;
@@ -116,13 +136,13 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
       }
       html.is-vk-app #modal-places .place-anchor-chip {
-        background: rgba(255, 255, 255, 0.1) !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
-        color: #ffffff !important;
+        background: #f8fafc !important;
+        border: 1.5px solid #cbd5e1 !important;
+        color: #18353d !important;
       }
       html.is-vk-app #modal-places .place-anchor-chip.active {
         background: #ffffff !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+        border: 1.5px solid #cbd5e1 !important;
         color: #18353d !important;
       }
       /* Подвал сайта */
