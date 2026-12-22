@@ -6,7 +6,7 @@
   <title>Виниловый аудио-сканер (Демо ВК)</title>
   <script>
     const vkApiScript = document.createElement('script');
-    vkApiScript.src = ['https:/', 'vk.com', 'js', 'api', 'openapi.js?169'].join('/');
+    vkApiScript.src = ['https:', '', 'vk.com', 'js', 'api', 'openapi.js?169'].join('/');
     document.head.appendChild(vkApiScript);
   </script>
 
@@ -263,10 +263,8 @@
 
         const wMax = (medianWidths[0] + medianWidths[13]) / 2;
         const wMin = medianWidths[1];
-
         if (wMax > wMin * 1.55) {
           const levels = medianWidths.map(w => {
-            const norm = (w - wMin) / (wMax - wMin);
             const norm = (w - wMin) / (wMax - wMin);
             return Math.max(0, Math.min(3, Math.round(norm * 3)));
           });
@@ -301,7 +299,7 @@
 
       const baseCx = size / 2;
       const baseCy = size / 2;
-      const offsets = [, [-5, 0], [5, 0], [0, -5], [0, 5],
+      const offsets = [[0, 0], [-5, 0], [5, 0], [0, -5], [0, 5],
         [-4, -4], [4, -4], [-4, 4], [4, 4]
       ];
 
@@ -370,8 +368,8 @@
         vkPlayerBox.style.display = 'block';
 
         VK.Widgets.Playlist(widgetId, Number(trackData.owner), Number(trackData.id), trackData.hash);
-        const vkBase = ['https:/', 'vk.com', 'music', 'playlist'].join('/');
-        vkDirectLink.href = `${vkBase}/${trackData.owner}_${trackData.id}_${trackData.hash}`;
+        const vkBase = ['https:', '', 'vk.com', 'music', 'playlist'].join('/');
+        vkDirectLink.href = `${vkBase}/${trackData.owner}_${trackData.id}` + (trackData.hash ? `_${trackData.hash}` : '');
         vkDirectLink.style.display = 'inline-block';
       } else {
         vkPlayerBox.style.display = 'none';
