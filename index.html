@@ -149,14 +149,29 @@
       width: 100%; aspect-ratio: 1280 / 1707; min-height: 100vh;
       background: url('images/bg-newyear.jpg') center center / cover no-repeat;
     }
+    .bottom-footer { width: 100%; height: 70px; background-color: #18353d; }
+
     @media (max-width: 768px) {
+      html, body {
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow: hidden;
+      }
       .page-bg {
         aspect-ratio: auto;
+        height: 100dvh;
         min-height: 100dvh;
         background: url('images/bg-newyear-mob.jpg') top center / 100% auto no-repeat;
       }
+      .bottom-footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 35px;
+        z-index: 20;
+      }
     }
-    .bottom-footer { width: 100%; height: 70px; background-color: #18353d; }
 
     /* === БЛОК 2: СТИЛИ МЕНЮ И АДАПТАЦИЯ === */
     .top-menu {
@@ -2077,7 +2092,44 @@ function getDomPlaces() {
       window.print();
     }
 
-    document.getElementById('postcard-grid').onclick = () => openModal('modal-places');
+        function openMainMenu() {
+      const btn = document.getElementById('burger-btn');
+      const nav = document.getElementById('main-nav');
+      if (!nav.classList.contains('open')) {
+        nav.classList.add('open');
+        btn.classList.add('open', 'is-open');
+      }
+    }
+
+    const bgGrid = document.getElementById('postcard-grid');
+    bgGrid.onclick = () => openMainMenu();
+
+    let touchStartY = 0;
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (document.querySelector('.modal-overlay.open, .print-modal.open')) return;
+      if (e.touches && e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (document.querySelector('.modal-overlay.open, .print-modal.open')) return;
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+      if (dy > 45 && dy > dx) {
+        openMainMenu();
+      } else if (dy < -45 && Math.abs(dy) > dx) {
+        const btn = document.getElementById('burger-btn');
+        const nav = document.getElementById('main-nav');
+        if (nav.classList.contains('open')) {
+          nav.classList.remove('open');
+          btn.classList.remove('open', 'is-open');
+        }
+      }
+    }, { passive: true });
     const demoTgl = document.getElementById('demo-mode-toggle');
     if (demoTgl) demoTgl.checked = isDemoMode;
 
