@@ -19,13 +19,18 @@
     .container { width: 100%; max-width: 420px; text-align: center; }
     h1 { font-size: 20px; margin: 0 0 6px; }
     p.desc { font-size: 13px; color: #aaa; margin: 0 0 18px; }
-
     .circle-scanner {
-      position: relative; width: 220px; height: 220px;
+      position: relative; width: 190px; height: 190px;
       margin: 0 auto 18px; border-radius: 50%; overflow: hidden;
       background: #1a1a1a; border: 3px solid #1db954;
       box-shadow: 0 0 24px rgba(29, 185, 84, 0.25);
       display: none;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .circle-scanner.locked {
+      border-color: #1ed760;
+      box-shadow: 0 0 32px rgba(30, 215, 96, 0.6);
+      transform: scale(1.03);
     }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -33,20 +38,10 @@
       position: absolute; inset: 0; pointer-events: none;
       display: flex; align-items: center; justify-content: center;
     }
-    .outer-ring {
-      width: 86%; height: 86%; border-radius: 50%;
-      border: 2px dashed rgba(29, 185, 84, 0.9);
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .outer-ring.locked {
-      border-style: solid;
-      border-color: #1ed760;
-      transform: scale(1.02);
-    }
     .inner-ring {
-      width: 35%; height: 35%; border-radius: 50%;
-      border: 1.5px solid rgba(29, 185, 84, 0.8);
+      width: 39%; height: 39%; border-radius: 50%;
+      border: 2px solid rgba(29, 185, 84, 0.85);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
     }
 
     .btn {
@@ -93,14 +88,12 @@
 <body>
   <div class="container">
     <h1>Виниловый сканер</h1>
-    <p class="desc">Наведите круглый прицел на виниловый код пластинки</p>
+    <p class="desc">Заполните круглое окно пластинкой целиком</p>
 
     <div class="circle-scanner" id="cameraWrap">
       <video id="video" playsinline muted></video>
       <div class="vinyl-guide">
-        <div class="outer-ring" id="outerRing">
-          <div class="inner-ring"></div>
-        </div>
+        <div class="inner-ring"></div>
       </div>
     </div>
 
@@ -133,7 +126,7 @@
   <script>
     const video = document.getElementById('video');
     const cameraWrap = document.getElementById('cameraWrap');
-    const outerRing = document.getElementById('outerRing');
+    const outerRing = document.getElementById('cameraWrap');
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const statusText = document.getElementById('statusText');
@@ -197,8 +190,8 @@
     }
 
     function tryDecodeAtCenter(gray, size, cx, cy, darkRings) {
-      const rMin = Math.floor(size * 0.16);
-      const rMax = Math.floor(size * 0.45);
+      const rMin = Math.floor(size * 0.185);
+      const rMax = Math.floor(size * 0.49);
       const numRays = 16;
       const validRaysWidths = [];
 
@@ -421,7 +414,7 @@
         if (caps.zoom) {
           zoomRange.min = caps.zoom.min;
           zoomRange.max = Math.min(4, caps.zoom.max);
-          const initZ = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.0));
+          const initZ = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 3.0));
           zoomRange.value = initZ;
           zoomVal.textContent = initZ.toFixed(1) + 'x';
           zoomBar.style.display = 'flex';
