@@ -229,7 +229,7 @@
             inSeg = false;
             const segEnd = isInk ? i : i - 1;
             const w = segEnd - segStart + 1;
-            if (w >= 1 && w <= 16) {
+            if (w >= 1 && w <= 24) {
               segments.push({ center: (segStart + segEnd) / 2, width: w });
             }
           }
@@ -398,8 +398,7 @@
           video: {
             facingMode: { ideal: 'environment' },
             width: { ideal: 1920 },
-            height: { ideal: 1920 },
-            zoom: { ideal: 2 }
+            height: { ideal: 1920 }
           },
           audio: false
         });
