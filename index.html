@@ -129,21 +129,6 @@
       html.is-vk-app .modal-window { margin-top: 0; }
     }
 
-    /* === БЛОК 1: БАЗА И ФОН СТРАНИЦЫ === */
-    @font-face {
-      font-family: 'CustomShrift';
-      src: url('shrift.ttf') format('truetype');
-      font-weight: 100 900;
-      font-style: normal italic;
-      font-display: block;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      width: 100%; min-height: 100vh; background-color: #18353d;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-    }
     .page-bg {
       display: flex; flex-direction: column; justify-content: space-between;
       width: 100%; aspect-ratio: 1280 / 1707; min-height: 100vh;
@@ -161,7 +146,7 @@
         aspect-ratio: auto;
         height: 100dvh;
         min-height: 100dvh;
-        background: url('images/bg-newyear-mob.jpg') top center / 100% auto no-repeat;
+        background: url('images/bg-newyear-mob-1.jpg') top center / 100% auto no-repeat;
       }
       .bottom-footer {
         position: fixed;
@@ -171,6 +156,12 @@
         height: 35px;
         z-index: 20;
       }
+    }
+
+    html.is-vk-app .page-bg {
+      aspect-ratio: auto;
+      min-height: 100dvh;
+      background: url('images/bg-newyear-mob-1.jpg') top center / 100% auto no-repeat;
     }
 
     /* === БЛОК 2: СТИЛИ МЕНЮ И АДАПТАЦИЯ === */
@@ -620,7 +611,7 @@
 
   </style>
   <link rel="preload" href="shrift.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="images/bg-newyear-mob.jpg" as="image" media="(max-width: 768px)">
+  <link rel="preload" href="images/bg-newyear-mob-1.jpg" as="image" media="(max-width: 768px)">
   <link rel="preload" href="images/bg-newyear.jpg" as="image" media="(min-width: 769px)">
   <link rel="manifest" href="manifest.json?v=4">
   <link rel="icon" type="image/png" href="/icon-192.png?v=4">
@@ -2117,19 +2108,13 @@ function getDomPlaces() {
     document.addEventListener('touchend', (e) => {
       if (document.querySelector('.modal-overlay.open, .print-modal.open')) return;
       if (!e.changedTouches || e.changedTouches.length !== 1) return;
-      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
       const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
-      if (dy > 45 && dy > dx) {
+      if (dy > 35 && dy > dx) {
         openMainMenu();
-      } else if (dy < -45 && Math.abs(dy) > dx) {
-        const btn = document.getElementById('burger-btn');
-        const nav = document.getElementById('main-nav');
-        if (nav.classList.contains('open')) {
-          nav.classList.remove('open');
-          btn.classList.remove('open', 'is-open');
-        }
       }
     }, { passive: true });
+
     const demoTgl = document.getElementById('demo-mode-toggle');
     if (demoTgl) demoTgl.checked = isDemoMode;
 
@@ -2227,6 +2212,45 @@ function getDomPlaces() {
       });
     }
 
+    function initRotatingBackground() {
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      const isVkApp = document.documentElement.classList.contains('is-vk-app');
+      if (!isMobile && !isVkApp) return;
+
+      const totalBgs = 5;
+      let currentIdx = parseInt(safeGet('ny2027_bg_index', '1'), 10);
+      if (isNaN(currentIdx) || currentIdx < 1 || currentIdx > totalBgs) {
+        currentIdx = 1;
+      }
+
+      const nextIdx = currentIdx >= totalBgs ? 1 : currentIdx + 1;
+      safeSet('ny2027_bg_index', String(nextIdx));
+
+      const prefix = 'images/bg-newyear-mob-';
+      const pageBg = document.querySelector('.page-bg');
+
+      if (pageBg && currentIdx !== 1) {
+        pageBg.style.setProperty('background-image', `url('${prefix}${currentIdx}.jpg')`, 'important');
+      }
+
+      const preloadRest = () => {
+        for (let i = 1; i <= totalBgs; i++) {
+          if (i === currentIdx) continue;
+          setTimeout(() => {
+            const img = new Image();
+            img.src = `${prefix}${i}.jpg`;
+          }, i * 800);
+        }
+      };
+
+      if (document.readyState === 'complete') {
+        setTimeout(preloadRest, 2000);
+      } else {
+        window.addEventListener('load', () => setTimeout(preloadRest, 2000), { once: true });
+      }
+    }
+
+    initRotatingBackground();
     initPlayerId();
     initPlacesEnhancements();
     getDomPlaces().forEach(p => {
@@ -2236,6 +2260,7 @@ function getDomPlaces() {
   </script>
 </body>
 </html>
+
 
 
 
