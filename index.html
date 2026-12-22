@@ -659,7 +659,7 @@
         padding: 0 !important;
       }
       body > *:not(.print-modal) { display: none !important; }
-      .print-window, .modal-close, .modal-close::after, .modal-close::before, .vk-modal-dock, .vk-capsule-dock { display: none !important; content: none !important; }
+      .print-window, .modal-close, html.is-vk-app .modal-close, .modal-close::after, html.is-vk-app .modal-close::after, .modal-close::before, .vk-modal-dock, html.is-vk-app .vk-modal-dock, .vk-capsule-dock, html.is-vk-app .vk-capsule-dock { display: none !important; content: none !important; opacity: 0 !important; visibility: hidden !important; }
       .print-modal {
         position: static !important;
         display: block !important;
@@ -2098,8 +2098,7 @@ function getDomPlaces() {
       const gridH = preset.rows * preset.h + (preset.rows - 1) * gap;
       const startX = (pageW - gridW) / 2;
       const startY = 12;
-      const innerTick = gap > 0 ? Math.max(1.2, gap / 2 - 0.2) : 0;
-      const outerTick = 4.5;
+      const cornerLen = 4.5;
 
       for (let p = 0; p < totalPages; p++) {
         const sheet = document.createElement('div');
@@ -2123,16 +2122,13 @@ function getDomPlaces() {
           slot.appendChild(img);
           sheet.appendChild(slot);
 
-          const lL = (c === 0) ? outerTick : innerTick;
-          const lR = (c === preset.cols - 1) ? outerTick : innerTick;
-          const lT = (r === 0) ? outerTick : innerTick;
-          const lB = (r === preset.rows - 1) ? outerTick : innerTick;
           const x1 = x, x2 = x + preset.w, y1 = y, y2 = y + preset.h;
 
-          svgLines += `<polyline points="${x1 - lL},${y1} ${x1},${y1} ${x1},${y1 - lT}" />`;
-          svgLines += `<polyline points="${x2 + lR},${y1} ${x2},${y1} ${x2},${y1 - lT}" />`;
-          svgLines += `<polyline points="${x1 - lL},${y2} ${x1},${y2} ${x1},${y2 + lB}" />`;
-          svgLines += `<polyline points="${x2 + lR},${y2} ${x2},${y2} ${x2},${y2 + lB}" />`;
+          // Уголковое обрамление по 4 углам самой карточки (┌ ┐ └ ┘)
+          svgLines += `<polyline points="${x1},${y1 + cornerLen} ${x1},${y1} ${x1 + cornerLen},${y1}" />`;
+          svgLines += `<polyline points="${x2 - cornerLen},${y1} ${x2},${y1} ${x2},${y1 + cornerLen}" />`;
+          svgLines += `<polyline points="${x1},${y2 - cornerLen} ${x1},${y2} ${x1 + cornerLen},${y2}" />`;
+          svgLines += `<polyline points="${x2 - cornerLen},${y2} ${x2},${y2} ${x2},${y2 - cornerLen}" />`;
         });
 
         const svgEl = document.createElementNS(['http:/', 'www.w3.org', '2000', 'svg'].join('/'), 'svg');
