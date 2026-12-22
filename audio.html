@@ -9,7 +9,6 @@
     vkApiScript.src = ['https:', '', 'vk.com', 'js', 'api', 'openapi.js?169'].join('/');
     document.head.appendChild(vkApiScript);
   </script>
-
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -21,13 +20,11 @@
     h1 { font-size: 20px; margin: 0 0 6px; }
     p.desc { font-size: 13px; color: #aaa; margin: 0 0 18px; }
 
-    /* Компактный круглый видоискатель */
     .circle-scanner {
-      position: relative; width: 210px; height: 210px;
+      position: relative; width: 300px; height: 300px;
       margin: 0 auto 18px; border-radius: 50%; overflow: hidden;
-      -webkit-mask-image: -webkit-radial-gradient(white, black);
       background: #1a1a1a; border: 3px solid #1db954;
-      box-shadow: 0 0 24px rgba(29, 185, 84, 0.25);
+      box-shadow: 0 0 28px rgba(29, 185, 84, 0.25);
       display: none;
     }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -127,7 +124,6 @@
   </div>
 
   <canvas id="procCanvas" style="display:none;"></canvas>
-
   <script>
     const video = document.getElementById('video');
     const cameraWrap = document.getElementById('cameraWrap');
@@ -194,10 +190,9 @@
       return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
     }
 
-    // Поиск уточнённого центра пластинки в небольшой зоне вокруг геометрического центра
     function tryDecodeAtCenter(gray, size, cx, cy, darkRings) {
       const rMin = Math.floor(size * 0.11);
-      const rMax = Math.floor(size * 0.445);
+      const rMax = Math.floor(size * 0.45);
       const numRays = 16;
       const validRaysWidths = [];
 
@@ -265,6 +260,7 @@
 
         const wMax = (medianWidths[0] + medianWidths[13]) / 2;
         const wMin = medianWidths[1];
+
         if (wMax > wMin * 1.55) {
           const levels = medianWidths.map(w => {
             const norm = (w - wMin) / (wMax - wMin);
@@ -406,15 +402,6 @@
         video.srcObject = stream;
         await video.play();
 
-        try {
-          const track = stream.getVideoTracks()[0];
-          const caps = track.getCapabilities ? track.getCapabilities() : {};
-          if (caps.zoom) {
-            const targetZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.2));
-            await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
-          }
-        } catch {}
-
         cameraWrap.style.display = 'block';
         startBtn.style.display = 'none';
         stopBtn.style.display = 'block';
@@ -431,6 +418,7 @@
       scanning = false;
       outerRing.classList.remove('locked');
       if (scanTimer) {
+        clearInterval(scanTimer);
         clearInterval(scanTimer);
         scanTimer = null;
       }
