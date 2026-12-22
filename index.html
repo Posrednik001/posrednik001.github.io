@@ -54,11 +54,21 @@
         height: 32px !important;
         border: none !important;
         border-radius: 9px !important;
-        background-color: rgb(128 128 128, 0) !important;
+        background: rgba(255, 255, 255, 0.1) !important;
         backdrop-filter: blur(8px);
-        color: #ffffff !important;
-        font-size: 24px !important;
+        color: transparent !important;
+        font-size: 0 !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+      }
+      html.is-vk-app .modal-close::after {
+        content: '−';
+        font-family: Arial, sans-serif;
+        font-size: 26px;
         font-weight: 300;
+        line-height: 1;
+        color: #ffffff;
       }
       /* Вертикальная белая линия с разрывом между кнопками ID и + */
       html.is-vk-app .id-btn::after {
@@ -88,9 +98,28 @@
       .pin-box { padding-top: 5px !important;;
       }
       /* Окно локаций и закрытие модальных окон в том же стиле */
+      html.is-vk-app #modal-places {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      html.is-vk-app #modal-places .modal-window {
+        border-radius: 0 !important;
+      }
       html.is-vk-app #modal-places .places-sticky-nav {
         height: 84px !important;
         padding-right: 112px !important;
+        background: #18353d !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+      }
+      html.is-vk-app #modal-places .place-anchor-chip {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+        color: #ffffff !important;
+      }
+      html.is-vk-app #modal-places .place-anchor-chip.active {
+        background: #ffffff !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+        color: #18353d !important;
       }
       /* Подвал сайта */
       .bottom-footer {
