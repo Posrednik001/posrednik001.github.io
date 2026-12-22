@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   '/icon-512.png',
   '/shrift.ttf',
   '/images/bg-newyear.jpg',
-  '/images/bg-newyear-mob.jpg',
+  '/images/bg-newyear-mob-1.jpg',
   '/images/about-photo.jpg',
   '/images/info.jpg',
   '/images/og-cover.jpg'
