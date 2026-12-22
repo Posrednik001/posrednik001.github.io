@@ -104,6 +104,12 @@
       </div>
     </div>
 
+    <div id="zoomBar" style="display:none; align-items:center; justify-content:center; gap:10px; margin-bottom:14px; font-size:13px; color:#aaa;">
+      <span>Зум:</span>
+      <input type="range" id="zoomRange" min="1" max="3" step="0.1" value="2" style="width:160px; accent-color:#1db954;">
+      <span id="zoomVal" style="color:#1db954; font-family:monospace; min-width:34px;">2.0x</span>
+    </div>
+
     <button class="btn" id="startBtn">Сканировать пластинку</button>
     <button class="btn stop" id="stopBtn" style="display:none;">Остановить камеру</button>
     <div class="status" id="statusText">Загрузка базы треков...</div>
@@ -191,7 +197,7 @@
     }
 
     function tryDecodeAtCenter(gray, size, cx, cy, darkRings) {
-      const rMin = Math.floor(size * 0.11);
+      const rMin = Math.floor(size * 0.16);
       const rMax = Math.floor(size * 0.45);
       const numRays = 16;
       const validRaysWidths = [];
@@ -279,41 +285,40 @@
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       if (!vw || !vh) return;
-      const fullSide = Math.min(vw, vh);
-      const size = 440;
+      const side = Math.min(vw, vh);
+      const sx = Math.floor((vw - side) / 2);
+      const sy = Math.floor((vh - side) / 2);
+
+      const size = 380;
       canvas.width = size;
       canvas.height = size;
+      ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+
+      const img = ctx.getImageData(0, 0, size, size).data;
+      const gray = new Uint8Array(size * size);
+      for (let i = 0, p = 0; i < img.length; i += 4, p++) {
+        gray[p] = (img[i] * 77 + img[i + 1] * 150 + img[i + 2] * 29) >> 8;
+      }
 
       const baseCx = size / 2;
       const baseCy = size / 2;
-      const offsets = [[0, 0], [-6, 0], [6, 0], [0, -6], [0, 6],
+      const offsets = [[0, 0], [-5, 0], [5, 0], [0, -5], [0, 5],
         [-4, -4], [4, -4], [-4, 4], [4, 4]
       ];
 
-      // Проверяем кадр в двух масштабах: 1.0 (во весь прицел) и 2.0 (для диска 50 мм с 25 см, если аппаратный зум не включился)
-      for (const cropScale of [1.0, 2.0]) {
-        const side = Math.floor(fullSide / cropScale);
-        const sx = Math.floor((vw - side) / 2);
-        const sy = Math.floor((vh - side) / 2);
-        ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
-
-        const img = ctx.getImageData(0, 0, size, size).data;
-        const gray = new Uint8Array(size * size);
-        for (let i = 0, p = 0; i < img.length; i += 4, p++) {
-          gray[p] = (img[i] * 77 + img[i + 1] * 150 + img[i + 2] * 29) >> 8;
-        }
-
-        for (const darkRings of [true, false]) {
-          for (const [dx, dy] of offsets) {
-            const decodedId = tryDecodeAtCenter(gray, size, baseCx + dx, baseCy + dy, darkRings);
-            if (decodedId !== null) {
-              onCodeDetected(decodedId);
-              return;
-            }
+      for (const darkRings of [true, false]) {
+        for (const [dx, dy] of offsets) {
+          const decodedId = tryDecodeAtCenter(gray, size, baseCx + dx, baseCy + dy, darkRings);
+          if (decodedId !== null) {
+            onCodeDetected(decodedId);
+            return;
           }
         }
       }
 
+      if (scanning) {
+        scanTimer = setTimeout(analyzeFrame, 70);
+      }
     }
 
     function onCodeDetected(id) {
@@ -388,6 +393,7 @@
       if (stream) {
         scanning = true;
         statusText.textContent = 'Наведите круглый прицел на следующую пластинку...';
+        analyzeFrame();
       }
     });
 
@@ -397,8 +403,8 @@
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: 'environment' },
-            width: { ideal: 1920 },
-            height: { ideal: 1920 }
+            width: { ideal: 1280 },
+            height: { ideal: 1280 }
           },
           audio: false
         });
@@ -406,14 +412,29 @@
         video.srcObject = stream;
         await video.play();
 
-        try {
-          const track = stream.getVideoTracks()[0];
-          const caps = track.getCapabilities ? track.getCapabilities() : {};
-          if (caps.zoom) {
-            const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.0));
-            await track.applyConstraints({ zoom: z, advanced: [{ zoom: z }] });
-          }
-        } catch {}
+        const track = stream.getVideoTracks()[0];
+        const caps = track.getCapabilities ? track.getCapabilities() : {};
+        const zoomBar = document.getElementById('zoomBar');
+        const zoomRange = document.getElementById('zoomRange');
+        const zoomVal = document.getElementById('zoomVal');
+
+        if (caps.zoom) {
+          zoomRange.min = caps.zoom.min;
+          zoomRange.max = Math.min(4, caps.zoom.max);
+          const initZ = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.0));
+          zoomRange.value = initZ;
+          zoomVal.textContent = initZ.toFixed(1) + 'x';
+          zoomBar.style.display = 'flex';
+          await track.applyConstraints({ advanced: [{ zoom: initZ }] }).catch(() => {});
+
+          zoomRange.oninput = () => {
+            const val = parseFloat(zoomRange.value);
+            zoomVal.textContent = val.toFixed(1) + 'x';
+            track.applyConstraints({ advanced: [{ zoom: val }] }).catch(() => {});
+          };
+        } else {
+          zoomBar.style.display = 'none';
+        }
 
         cameraWrap.style.display = 'block';
         startBtn.style.display = 'none';
@@ -421,7 +442,7 @@
         statusText.textContent = 'Наведите круглый прицел на виниловый код...';
 
         scanning = true;
-        scanTimer = setInterval(analyzeFrame, 110);
+        analyzeFrame();
       } catch {
         statusText.textContent = 'Нет доступа к камере. Проверьте разрешения и HTTPS.';
       }
@@ -431,14 +452,14 @@
       scanning = false;
       outerRing.classList.remove('locked');
       if (scanTimer) {
-        clearInterval(scanTimer);
-        clearInterval(scanTimer);
+        clearTimeout(scanTimer);
         scanTimer = null;
       }
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
         stream = null;
       }
+      document.getElementById('zoomBar').style.display = 'none';
       cameraWrap.style.display = 'none';
       stopBtn.style.display = 'none';
       startBtn.style.display = 'block';
