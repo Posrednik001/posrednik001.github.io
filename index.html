@@ -65,6 +65,8 @@
       }
       html.is-vk-app .modal-window h2 {
         padding-right: 105px !important;
+        font-size: 17px !important;
+        line-height: 1.25;
       }
       html.is-vk-app .modal-window .id-code-title {
         padding-right: 0 !important;
@@ -554,9 +556,8 @@
     .tree-gallery-title { font-size: 13px; font-weight: 700; color: #18353d; margin-bottom: 10px; }
     .tree-photos-grid { display: flex; flex-direction: column; gap: 18px; }
     .tree-photo-thumb { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; background: #e2e8f0; cursor: pointer; display: block; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    .tree-gallery-btns { display: flex; gap: 8px; margin-top: 12px; margin-bottom: 15px; flex-wrap: wrap; }
-    .tree-gallery-btns .action-btn { flex: 1; min-width: 130px; justify-content: center; padding: 9px 12px; font-size: 13.5px; }
-
+    .tree-gallery-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; margin-bottom: 15px; }
+    .tree-gallery-btns .action-btn { width: 100%; justify-content: center; padding: 10px 14px; font-size: 13.5px; }
     .photo-card-wrap { display: flex; flex-direction: column; gap: 8px; }
     .photo-actions-bar {
       width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -1240,7 +1241,7 @@
         <h2 style="font-family:Georgia,'Times New Roman',serif; font-style:italic;">Фото на память</h2>
 
         <div id="photo-step-1">
-          <p style="margin-top:10px; font-size:14.5px; line-height:1.55; color:#334155;">Включите GPS навигацию на своём телефоне для того чтобы мы смогли привязать ваше фото к нужной локации и сделайте снимок. Мы оформим его в новогоднюю открытку-поздравление, которая сразу же появится в общей ленте.</p>
+          <p style="margin-top:10px; font-size:14.5px; line-height:1.55; color:#334155;">Включите GPS навигацию на своём телефоне для того чтобы мы смогли привязать ваше фото к нужной локации и сделайте снимок (при запросе браузера выберите „Точное местоположение“). Мы оформим его в новогоднюю открытку-поздравление, которая сразу же появится в общей ленте.</p>
           <div id="geo-status-badge" style="margin-top:10px; font-size:13px; font-weight:600; color:#18353d;"></div>
           
           <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoCapture(event)">
