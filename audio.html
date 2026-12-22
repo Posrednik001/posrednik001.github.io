@@ -21,10 +21,10 @@
     p.desc { font-size: 13px; color: #aaa; margin: 0 0 18px; }
 
     .circle-scanner {
-      position: relative; width: 300px; height: 300px;
+      position: relative; width: 220px; height: 220px;
       margin: 0 auto 18px; border-radius: 50%; overflow: hidden;
       background: #1a1a1a; border: 3px solid #1db954;
-      box-shadow: 0 0 28px rgba(29, 185, 84, 0.25);
+      box-shadow: 0 0 24px rgba(29, 185, 84, 0.25);
       display: none;
     }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -279,37 +279,41 @@
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       if (!vw || !vh) return;
-
-      const side = Math.min(vw, vh);
-      const sx = Math.floor((vw - side) / 2);
-      const sy = Math.floor((vh - side) / 2);
-
-      const size = 340;
+      const fullSide = Math.min(vw, vh);
+      const size = 440;
       canvas.width = size;
       canvas.height = size;
-      ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
-
-      const img = ctx.getImageData(0, 0, size, size).data;
-      const gray = new Uint8Array(size * size);
-      for (let i = 0, p = 0; i < img.length; i += 4, p++) {
-        gray[p] = (img[i] * 77 + img[i + 1] * 150 + img[i + 2] * 29) >> 8;
-      }
 
       const baseCx = size / 2;
       const baseCy = size / 2;
-      const offsets = [[0, 0], [-5, 0], [5, 0], [0, -5], [0, 5],
+      const offsets = [[0, 0], [-6, 0], [6, 0], [0, -6], [0, 6],
         [-4, -4], [4, -4], [-4, 4], [4, 4]
       ];
 
-      for (const darkRings of [true, false]) {
-        for (const [dx, dy] of offsets) {
-          const decodedId = tryDecodeAtCenter(gray, size, baseCx + dx, baseCy + dy, darkRings);
-          if (decodedId !== null) {
-            onCodeDetected(decodedId);
-            return;
+      // Проверяем кадр в двух масштабах: 1.0 (во весь прицел) и 2.0 (для диска 50 мм с 25 см, если аппаратный зум не включился)
+      for (const cropScale of [1.0, 2.0]) {
+        const side = Math.floor(fullSide / cropScale);
+        const sx = Math.floor((vw - side) / 2);
+        const sy = Math.floor((vh - side) / 2);
+        ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+
+        const img = ctx.getImageData(0, 0, size, size).data;
+        const gray = new Uint8Array(size * size);
+        for (let i = 0, p = 0; i < img.length; i += 4, p++) {
+          gray[p] = (img[i] * 77 + img[i + 1] * 150 + img[i + 2] * 29) >> 8;
+        }
+
+        for (const darkRings of [true, false]) {
+          for (const [dx, dy] of offsets) {
+            const decodedId = tryDecodeAtCenter(gray, size, baseCx + dx, baseCy + dy, darkRings);
+            if (decodedId !== null) {
+              onCodeDetected(decodedId);
+              return;
+            }
           }
         }
       }
+
     }
 
     function onCodeDetected(id) {
@@ -393,14 +397,24 @@
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: 'environment' },
-            width: { ideal: 1080 },
-            height: { ideal: 1080 }
+            width: { ideal: 1920 },
+            height: { ideal: 1920 },
+            zoom: { ideal: 2 }
           },
           audio: false
         });
 
         video.srcObject = stream;
         await video.play();
+
+        try {
+          const track = stream.getVideoTracks()[0];
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          if (caps.zoom) {
+            const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.0));
+            await track.applyConstraints({ zoom: z, advanced: [{ zoom: z }] });
+          }
+        } catch {}
 
         cameraWrap.style.display = 'block';
         startBtn.style.display = 'none';
