@@ -21,14 +21,15 @@
     h1 { font-size: 20px; margin: 0 0 6px; }
     p.desc { font-size: 13px; color: #aaa; margin: 0 0 18px; }
 
+    /* Компактный круглый видоискатель с приближением */
     .circle-scanner {
-      position: relative; width: 300px; height: 300px;
+      position: relative; width: 215px; height: 215px;
       margin: 0 auto 18px; border-radius: 50%; overflow: hidden;
       background: #1a1a1a; border: 3px solid #1db954;
-      box-shadow: 0 0 28px rgba(29, 185, 84, 0.25);
+      box-shadow: 0 0 24px rgba(29, 185, 84, 0.25);
       display: none;
     }
-    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.35); }
 
     .vinyl-guide {
       position: absolute; inset: 0; pointer-events: none;
@@ -282,7 +283,7 @@
       const vh = video.videoHeight;
       if (!vw || !vh) return;
 
-      const side = Math.min(vw, vh);
+      const side = Math.floor(Math.min(vw, vh) / 1.35);
       const sx = Math.floor((vw - side) / 2);
       const sy = Math.floor((vh - side) / 2);
 
