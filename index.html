@@ -659,7 +659,7 @@
         padding: 0 !important;
       }
       body > *:not(.print-modal) { display: none !important; }
-      .print-window, .modal-close { display: none !important; }
+      .print-window, .modal-close, .modal-close::after, .modal-close::before, .vk-modal-dock, .vk-capsule-dock { display: none !important; content: none !important; }
       .print-modal {
         position: static !important;
         display: block !important;
@@ -2094,13 +2094,12 @@ function getDomPlaces() {
       const pageW = 210, pageH = 282;
       const perPage = preset.cols * preset.rows;
       const totalPages = Math.ceil(activeCards.length / perPage);
-
       const gridW = preset.cols * preset.w + (preset.cols - 1) * gap;
       const gridH = preset.rows * preset.h + (preset.rows - 1) * gap;
       const startX = (pageW - gridW) / 2;
       const startY = 12;
-      const cropOffset = 1.2, cropLen = 5.0;
-      const maxInnerTick = gap > 0 ? Math.max(0.8, gap / 2 - 0.3) : 0;
+      const innerTick = gap > 0 ? Math.max(1.2, gap / 2 - 0.2) : 0;
+      const outerTick = 4.5;
 
       for (let p = 0; p < totalPages; p++) {
         const sheet = document.createElement('div');
@@ -2124,28 +2123,23 @@ function getDomPlaces() {
           slot.appendChild(img);
           sheet.appendChild(slot);
 
-          const lL = (c === 0) ? cropLen : Math.min(cropLen, maxInnerTick);
-          const lR = (c === preset.cols - 1) ? cropLen : Math.min(cropLen, maxInnerTick);
-          const lT = (r === 0) ? cropLen : Math.min(cropLen, maxInnerTick);
-          const lB = (r === preset.rows - 1) ? cropLen : Math.min(cropLen, maxInnerTick);
+          const lL = (c === 0) ? outerTick : innerTick;
+          const lR = (c === preset.cols - 1) ? outerTick : innerTick;
+          const lT = (r === 0) ? outerTick : innerTick;
+          const lB = (r === preset.rows - 1) ? outerTick : innerTick;
           const x1 = x, x2 = x + preset.w, y1 = y, y2 = y + preset.h;
 
-          if (lL > 0) svgLines += `<line x1="${x1 - cropOffset - lL}" y1="${y1}" x2="${x1 - cropOffset}" y2="${y1}" />`;
-          if (lT > 0) svgLines += `<line x1="${x1}" y1="${y1 - cropOffset - lT}" x2="${x1}" y2="${y1 - cropOffset}" />`;
-          if (lR > 0) svgLines += `<line x1="${x2 + cropOffset}" y1="${y1}" x2="${x2 + cropOffset + lR}" y2="${y1}" />`;
-          if (lT > 0) svgLines += `<line x1="${x2}" y1="${y1 - cropOffset - lT}" x2="${x2}" y2="${y1 - cropOffset}" />`;
-          if (lL > 0) svgLines += `<line x1="${x1 - cropOffset - lL}" y1="${y2}" x2="${x1 - cropOffset}" y2="${y2}" />`;
-          if (lB > 0) svgLines += `<line x1="${x1}" y1="${y2 + cropOffset}" x2="${x1}" y2="${y2 + cropOffset + lB}" />`;
-          if (lR > 0) svgLines += `<line x1="${x2 + cropOffset}" y1="${y2}" x2="${x2 + cropOffset + lR}" y2="${y2}" />`;
-          if (lB > 0) svgLines += `<line x1="${x2}" y1="${y2 + cropOffset}" x2="${x2}" y2="${y2 + cropOffset + lB}" />`;
+          svgLines += `<polyline points="${x1 - lL},${y1} ${x1},${y1} ${x1},${y1 - lT}" />`;
+          svgLines += `<polyline points="${x2 + lR},${y1} ${x2},${y1} ${x2},${y1 - lT}" />`;
+          svgLines += `<polyline points="${x1 - lL},${y2} ${x1},${y2} ${x1},${y2 + lB}" />`;
+          svgLines += `<polyline points="${x2 + lR},${y2} ${x2},${y2} ${x2},${y2 + lB}" />`;
         });
 
-        const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const svgEl = document.createElementNS(['http:/', 'www.w3.org', '2000', 'svg'].join('/'), 'svg');
         svgEl.setAttribute('class', 'a4-crop-svg');
         svgEl.setAttribute('viewBox', `0 0 ${pageW} ${pageH}`);
-        svgEl.innerHTML = `<g stroke="#334155" stroke-width="0.15" stroke-linecap="butt">${svgLines}</g>`;
+        svgEl.innerHTML = `<g fill="none" stroke="#334155" stroke-width="0.18" stroke-linecap="square">${svgLines}</g>`;
         sheet.appendChild(svgEl);
-
         const footer = document.createElement('div');
         footer.className = 'a4-page-footer';
         footer.style.top = `${startY + gridH + 8}mm`;
