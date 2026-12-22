@@ -196,8 +196,8 @@
 
     // Поиск уточнённого центра пластинки в небольшой зоне вокруг геометрического центра
     function tryDecodeAtCenter(gray, size, cx, cy, darkRings) {
-      const rMin = Math.floor(size * 0.10);
-      const rMax = Math.floor(size * 0.48);
+      const rMin = Math.floor(size * 0.11);
+      const rMax = Math.floor(size * 0.445);
       const numRays = 16;
       const validRaysWidths = [];
 
@@ -284,7 +284,7 @@
       const vh = video.videoHeight;
       if (!vw || !vh) return;
 
-      const side = Math.floor(Math.min(vw, vh) / 1.35);
+      const side = Math.min(vw, vh);
       const sx = Math.floor((vw - side) / 2);
       const sy = Math.floor((vh - side) / 2);
 
@@ -410,7 +410,7 @@
           const track = stream.getVideoTracks()[0];
           const caps = track.getCapabilities ? track.getCapabilities() : {};
           if (caps.zoom) {
-            const targetZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.8));
+            const targetZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2.2));
             await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
           }
         } catch {}
