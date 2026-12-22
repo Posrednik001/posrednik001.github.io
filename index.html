@@ -28,7 +28,7 @@
         border-radius: 9px;
         border: solid 0px #ffffff;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-        z-index: 94;
+        z-index: 160;
         pointer-events: none;
       }
       /* Нижняя серая полупрозрачная капсула со скруглением со всех сторон */
@@ -54,13 +54,17 @@
         height: 32px !important;
         border: none !important;
         border-radius: 9px !important;
-        background: rgba(255, 255, 255, 0.1) !important;
+        background-color: transparent !important;
         backdrop-filter: blur(8px);
         color: transparent !important;
         font-size: 0 !important;
         display: flex !important;
         align-items: center;
         justify-content: center;
+        z-index: 165 !important;
+      }
+      html.is-vk-app .modal-window h2 {
+        padding-right: 105px !important;
       }
       html.is-vk-app .modal-close::after {
         content: '−';
