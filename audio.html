@@ -21,15 +21,16 @@
     h1 { font-size: 20px; margin: 0 0 6px; }
     p.desc { font-size: 13px; color: #aaa; margin: 0 0 18px; }
 
-    /* Компактный круглый видоискатель с приближением */
+    /* Компактный круглый видоискатель */
     .circle-scanner {
-      position: relative; width: 215px; height: 215px;
+      position: relative; width: 210px; height: 210px;
       margin: 0 auto 18px; border-radius: 50%; overflow: hidden;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
       background: #1a1a1a; border: 3px solid #1db954;
       box-shadow: 0 0 24px rgba(29, 185, 84, 0.25);
       display: none;
     }
-    video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.35); }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .vinyl-guide {
       position: absolute; inset: 0; pointer-events: none;
@@ -195,8 +196,8 @@
 
     // Поиск уточнённого центра пластинки в небольшой зоне вокруг геометрического центра
     function tryDecodeAtCenter(gray, size, cx, cy, darkRings) {
-      const rMin = Math.floor(size * 0.11);
-      const rMax = Math.floor(size * 0.45);
+      const rMin = Math.floor(size * 0.10);
+      const rMax = Math.floor(size * 0.48);
       const numRays = 16;
       const validRaysWidths = [];
 
@@ -404,6 +405,15 @@
 
         video.srcObject = stream;
         await video.play();
+
+        try {
+          const track = stream.getVideoTracks()[0];
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          if (caps.zoom) {
+            const targetZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.8));
+            await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
+          }
+        } catch {}
 
         cameraWrap.style.display = 'block';
         startBtn.style.display = 'none';
