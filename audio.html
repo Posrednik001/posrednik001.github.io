@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Виниловый аудио-сканер (Демо ВК)</title>
+  <script>
+    const vkApiScript = document.createElement('script');
+    vkApiScript.src = ['https:/', 'vk.com', 'js', 'api', 'openapi.js?169'].join('/');
+    document.head.appendChild(vkApiScript);
+  </script>
+
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; background: #0f0f0f; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 16px;
+    }
+    .container { width: 100%; max-width: 420px; text-align: center; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p.desc { font-size: 13px; color: #aaa; margin: 0 0 18px; }
+
+    .circle-scanner {
+      position: relative; width: 300px; height: 300px;
+      margin: 0 auto 18px; border-radius: 50%; overflow: hidden;
+      background: #1a1a1a; border: 3px solid #1db954;
+      box-shadow: 0 0 28px rgba(29, 185, 84, 0.25);
+      display: none;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .vinyl-guide {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .outer-ring {
+      width: 86%; height: 86%; border-radius: 50%;
+      border: 2px dashed rgba(29, 185, 84, 0.9);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .outer-ring.locked {
+      border-style: solid;
+      border-color: #1ed760;
+      transform: scale(1.02);
+    }
+    .inner-ring {
+      width: 35%; height: 35%; border-radius: 50%;
+      border: 1.5px solid rgba(29, 185, 84, 0.8);
+    }
+
+    .btn {
+      width: 100%; padding: 16px; border: none; border-radius: 50px;
+      background: #1db954; color: #000; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .btn.stop { background: #2c2c2c; color: #fff; }
+    .status { font-size: 13px; color: #999; min-height: 20px; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%; max-width: 400px; background: #1c1c1c;
+      border-radius: 20px; padding: 20px; border: 1px solid #333;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .modal-top {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+    }
+    .code-badge {
+      font-family: monospace; font-size: 12px; color: #1db954;
+      background: rgba(29, 185, 84, 0.12); padding: 4px 10px; border-radius: 20px;
+    }
+    .modal-close {
+      background: #333; color: #fff; border: none; width: 32px; height: 32px;
+      border-radius: 50%; font-size: 16px; cursor: pointer;
+    }
+    .modal-img {
+      width: 170px; height: 170px; border-radius: 14px;
+      object-fit: cover; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .modal-title { margin: 0; font-size: 17px; text-align: center; }
+    .modal-text { margin: 0; font-size: 13px; color: #bbb; text-align: center; line-height: 1.4; display: none; }
+    #vk-player-box { width: 100%; min-height: 150px; }
+    .vk-fallback { font-size: 12px; color: #71aaeb; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Виниловый сканер</h1>
+    <p class="desc">Наведите круглый прицел на виниловый код пластинки</p>
+
+    <div class="circle-scanner" id="cameraWrap">
+      <video id="video" playsinline muted></video>
+      <div class="vinyl-guide">
+        <div class="outer-ring" id="outerRing">
+          <div class="inner-ring"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" id="startBtn">Сканировать пластинку</button>
+    <button class="btn stop" id="stopBtn" style="display:none;">Остановить камеру</button>
+    <div class="status" id="statusText">Загрузка базы треков...</div>
+  </div>
+
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="code-badge" id="modalBadge">ПЛАСТИНКА #001</span>
+        <button class="modal-close" id="closeModalBtn" title="Закрыть">✕</button>
+      </div>
+      <img class="modal-img" id="modalImg" alt="Обложка">
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-text" id="modalText"></p>
+      <div id="vk-player-box"></div>
+      <a class="vk-fallback" id="vkDirectLink" target="_blank" rel="noopener">Открыть плейлист во ВКонтакте</a>
+    </div>
+  </div>
+
+  <canvas id="procCanvas" style="display:none;"></canvas>
+
+  <script>
+    const video = document.getElementById('video');
+    const cameraWrap = document.getElementById('cameraWrap');
+    const outerRing = document.getElementById('outerRing');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const statusText = document.getElementById('statusText');
+    const canvas = document.getElementById('procCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const playerModal = document.getElementById('playerModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalBadge = document.getElementById('modalBadge');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const vkPlayerBox = document.getElementById('vk-player-box');
+    const vkDirectLink = document.getElementById('vkDirectLink');
+
+    let tracksDB = {};
+    let stream = null;
+    let scanning = false;
+    let scanTimer = null;
+
+    fetch('tracks.json?v=' + Date.now())
+      .then(r => {
+        if (!r.ok) throw new Error('no file');
+        return r.json();
+      })
+      .then(data => {
+        tracksDB = data;
+        statusText.textContent = `Готов к сканированию (треков в базе: ${Object.keys(tracksDB).length})`;
+      })
+      .catch(() => {
+        statusText.textContent = 'База tracks.json не найдена — активен демо-режим для #001';
+      });
+
+    function fromGray2(g) {
+      return g ^ (g >> 1);
+    }
+
+    function decodeVinylLevels(levels) {
+      if (levels.length !== 14) return null;
+      if (levels[0] < 2 || levels[13] < 2 || levels[1] > 1) return null;
+
+      let id = 0;
+      for (let i = 10; i >= 2; i--) {
+        id = (id << 2) | fromGray2(levels[i]);
+      }
+      if (id < 1 || id > 262143) return null;
+
+      const crcLow = fromGray2(levels[11]);
+      const crcHigh = fromGray2(levels[12]);
+      const readCrc = crcLow | (crcHigh << 2);
+      const expectedCrc = ((id * 5) + (id % 13)) & 15;
+
+      if (readCrc !== expectedCrc) return null;
+      return id;
+    }
+
+    function median(arr) {
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    // Поиск уточнённого центра пластинки в небольшой зоне вокруг геометрического центра
+    function tryDecodeAtCenter(gray, size, cx, cy, darkRings) {
+      const rMin = Math.floor(size * 0.11);
+      const rMax = Math.floor(size * 0.45);
+      const numRays = 16;
+      const validRaysWidths = [];
+
+      for (let rayIdx = 0; rayIdx < numRays; rayIdx++) {
+        const angle = (rayIdx * 2 * Math.PI) / numRays;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        const profile = [];
+        let minVal = 255, maxVal = 0;
+        for (let r = rMin; r <= rMax; r++) {
+          const x = Math.round(cx + r * cosA);
+          const y = Math.round(cy + r * sinA);
+          if (x < 0 || x >= size || y < 0 || y >= size) break;
+          const lum = gray[y * size + x];
+          profile.push(lum);
+          if (lum < minVal) minVal = lum;
+          if (lum > maxVal) maxVal = lum;
+        }
+
+        if (profile.length < 20 || maxVal - minVal < 35) continue;
+        const thresh = (minVal + maxVal) / 2;
+
+        const segments = [];
+        let inSeg = false;
+        let segStart = 0;
+
+        for (let i = 0; i < profile.length; i++) {
+          const isInk = darkRings ? (profile[i] < thresh) : (profile[i] > thresh);
+          if (isInk && !inSeg) {
+            inSeg = true;
+            segStart = i;
+          } else if ((!isInk || i === profile.length - 1) && inSeg) {
+            inSeg = false;
+            const segEnd = isInk ? i : i - 1;
+            const w = segEnd - segStart + 1;
+            if (w >= 1 && w <= 16) {
+              segments.push({ center: (segStart + segEnd) / 2, width: w });
+            }
+          }
+        }
+
+        if (segments.length === 14) {
+          const totalSpan = segments[13].center - segments[0].center;
+          const step = totalSpan / 13;
+          let regular = true;
+          for (let k = 1; k < 14; k++) {
+            if (Math.abs((segments[k].center - segments[k - 1].center) - step) > step * 0.45) {
+              regular = false;
+              break;
+            }
+          }
+          if (regular) {
+            validRaysWidths.push(segments.map(s => s.width));
+          }
+        }
+      }
+
+      if (validRaysWidths.length >= 4) {
+        const medianWidths = [];
+        for (let ringIdx = 0; ringIdx < 14; ringIdx++) {
+          const vals = validRaysWidths.map(ray => ray[ringIdx]);
+          medianWidths.push(median(vals));
+        }
+
+        const wMax = (medianWidths[0] + medianWidths[13]) / 2;
+        const wMin = medianWidths[1];
+
+        if (wMax > wMin * 1.55) {
+          const levels = medianWidths.map(w => {
+            const norm = (w - wMin) / (wMax - wMin);
+            const norm = (w - wMin) / (wMax - wMin);
+            return Math.max(0, Math.min(3, Math.round(norm * 3)));
+          });
+
+          return decodeVinylLevels(levels);
+        }
+      }
+      return null;
+    }
+
+    function analyzeFrame() {
+      if (!scanning || video.readyState < 2) return;
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return;
+
+      const side = Math.min(vw, vh);
+      const sx = Math.floor((vw - side) / 2);
+      const sy = Math.floor((vh - side) / 2);
+
+      const size = 340;
+      canvas.width = size;
+      canvas.height = size;
+      ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+
+      const img = ctx.getImageData(0, 0, size, size).data;
+      const gray = new Uint8Array(size * size);
+      for (let i = 0, p = 0; i < img.length; i += 4, p++) {
+        gray[p] = (img[i] * 77 + img[i + 1] * 150 + img[i + 2] * 29) >> 8;
+      }
+
+      const baseCx = size / 2;
+      const baseCy = size / 2;
+      const offsets = [, [-5, 0], [5, 0], [0, -5], [0, 5],
+        [-4, -4], [4, -4], [-4, 4], [4, 4]
+      ];
+
+      for (const darkRings of [true, false]) {
+        for (const [dx, dy] of offsets) {
+          const decodedId = tryDecodeAtCenter(gray, size, baseCx + dx, baseCy + dy, darkRings);
+          if (decodedId !== null) {
+            onCodeDetected(decodedId);
+            return;
+          }
+        }
+      }
+    }
+
+    function onCodeDetected(id) {
+      const padded = String(id).padStart(3, '0');
+      let trackData = tracksDB[padded] || tracksDB[String(id)];
+
+      if (!trackData && Object.keys(tracksDB).length === 0 && id === 1) {
+        trackData = {
+          artist: 'Демо-пластинка #001',
+          track: 'Код успешно распознан!',
+          text: 'Загрузите файл tracks.json из generator.html, чтобы здесь открывался ваш плейлист ВКонтакте.',
+          image: '',
+          owner: '',
+          id: '',
+          hash: ''
+        };
+      }
+
+      if (!trackData) {
+        statusText.textContent = `Код #${padded} считан, но трек не найден в tracks.json`;
+        return;
+      }
+
+      scanning = false;
+      outerRing.classList.add('locked');
+      if (navigator.vibrate) navigator.vibrate(60);
+      statusText.textContent = `Пластинка #${padded} распознана!`;
+
+      modalBadge.textContent = `ПЛАСТИНКА #${padded}`;
+
+      if (trackData.image) {
+        modalImg.src = trackData.image;
+        modalImg.style.display = 'block';
+      } else {
+        modalImg.style.display = 'none';
+      }
+
+      const fullTitle = [trackData.artist, trackData.track].filter(Boolean).join(' — ');
+      modalTitle.textContent = fullTitle || `Трек #${padded}`;
+
+      if (trackData.text) {
+        modalText.textContent = trackData.text;
+        modalText.style.display = 'block';
+      } else {
+        modalText.style.display = 'none';
+      }
+
+      vkPlayerBox.innerHTML = '';
+      if (trackData.owner && trackData.id && window.VK) {
+        const widgetId = `vk_playlist_${trackData.owner}_${trackData.id}_${Date.now()}`;
+        const widgetDiv = document.createElement('div');
+        widgetDiv.id = widgetId;
+        vkPlayerBox.appendChild(widgetDiv);
+        vkPlayerBox.style.display = 'block';
+
+        VK.Widgets.Playlist(widgetId, Number(trackData.owner), Number(trackData.id), trackData.hash);
+        const vkBase = ['https:/', 'vk.com', 'music', 'playlist'].join('/');
+        vkDirectLink.href = `${vkBase}/${trackData.owner}_${trackData.id}_${trackData.hash}`;
+        vkDirectLink.style.display = 'inline-block';
+      } else {
+        vkPlayerBox.style.display = 'none';
+        vkDirectLink.style.display = 'none';
+      }
+
+      playerModal.style.display = 'flex';
+    }
+
+    closeModalBtn.addEventListener('click', () => {
+      playerModal.style.display = 'none';
+      vkPlayerBox.innerHTML = '';
+      outerRing.classList.remove('locked');
+      if (stream) {
+        scanning = true;
+        statusText.textContent = 'Наведите круглый прицел на следующую пластинку...';
+      }
+    });
+
+    async function startScanner() {
+      try {
+        statusText.textContent = 'Запуск камеры...';
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1080 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        cameraWrap.style.display = 'block';
+        startBtn.style.display = 'none';
+        stopBtn.style.display = 'block';
+        statusText.textContent = 'Наведите круглый прицел на виниловый код...';
+
+        scanning = true;
+        scanTimer = setInterval(analyzeFrame, 110);
+      } catch {
+        statusText.textContent = 'Нет доступа к камере. Проверьте разрешения и HTTPS.';
+      }
+    }
+
+    function stopScanner() {
+      scanning = false;
+      outerRing.classList.remove('locked');
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      cameraWrap.style.display = 'none';
+      stopBtn.style.display = 'none';
+      startBtn.style.display = 'block';
+      statusText.textContent = 'Камера остановлена';
+    }
+
+    startBtn.addEventListener('click', startScanner);
+    stopBtn.addEventListener('click', stopScanner);
+  </script>
+</body>
+</html>
