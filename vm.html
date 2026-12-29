@@ -7,17 +7,14 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 0;
-      background: #242220;
-      color: #1a1a1a;
+      margin: 0; padding: 0; background: #242220; color: #1a1a1a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 16px; line-height: 1.5;
+      font-size: 15px; line-height: 1.45;
     }
     .phone-frame {
-      max-width: 430px; min-height: 100vh;
-      margin: 0 auto; background: #f7f5f0;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
-      padding: 0 12px 24px;
+      max-width: 430px; min-height: 100vh; margin: 0 auto;
+      background: #f4f1ea; box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+      padding: 0 12px 28px;
     }
     .top-bar {
       position: sticky; top: 0; z-index: 100;
@@ -31,34 +28,43 @@
       height: auto !important; padding: 0 !important; margin: 0 !important;
       border: none !important; background: transparent !important; text-align: left !important;
     }
-    #content br { display: none; }
-    #content p br, #content font br { display: inline; }
-    #content img {
-      max-width: 100% !important; height: auto !important;
-      border-radius: 8px; vertical-align: middle;
-    }
+    #content img { max-width: 100% !important; height: auto !important; border-radius: 6px; }
     #content img[src*="lw.gif"], #content img[src*="pw.gif"],
     #content img[src*="ln.gif"], #content img[src*="pn.gif"],
-    #content img[src*="yadro.ru"], #content img[src*="liveinternet"] { display: none !important; }
+    #content img[src*="yadro.ru"], #content img[src*="liveinternet"],
+    #content img[src*="1x1"], #content img[src*="spacer"] { display: none !important; }
     #content font, #content p, #content div, #content span, #content li {
-      font-size: 16px !important; line-height: 1.45 !important; width: auto !important; color: #1a1a1a !important;
+      font-size: 15px !important; line-height: 1.4 !important; width: auto !important; color: #1a1a1a !important;
     }
-    #content a {
-      color: #0b57d0 !important; text-decoration: none !important;
-      display: block; background: #fff; padding: 10px 12px; margin: 6px 0;
-      border-radius: 10px; border: 1px solid #e5e0d5; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    #content a { color: #0b57d0 !important; text-decoration: none !important; }
+
+    /* Единая компактная карточка для строк каталога */
+    .catalog-card {
+      display: flex !important; align-items: center; gap: 12px;
+      background: #ffffff !important; padding: 10px 12px !important;
+      margin: 8px 0 !important; border-radius: 10px;
+      border: 1px solid #e2ddd2 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
     }
-    #content a img { width: 44px !important; height: 44px !important; object-fit: cover; margin-right: 10px; }
-    #content form { display: flex; gap: 8px; margin: 10px 0 14px; }
+    .catalog-card img {
+      width: 52px !important; height: 52px !important;
+      object-fit: cover; flex-shrink: 0; border-radius: 8px;
+    }
+    .catalog-card-body { flex: 1; min-width: 0; }
+    .catalog-card-body a { font-weight: 600; display: inline; }
+
+    /* Форма поиска */
+    #content form { display: flex; gap: 8px; margin: 8px 0 14px; }
     #content input[type="text"] {
-      flex: 1; padding: 10px 12px; font-size: 16px;
+      flex: 1; padding: 9px 12px; font-size: 15px;
       border: 1px solid #ccc; border-radius: 8px; background: #fff;
     }
     #content input[type="submit"], #content button {
-      padding: 10px 16px; font-size: 15px; font-weight: 700;
+      padding: 9px 16px; font-size: 15px; font-weight: 700;
       background: #dfa338; color: #141210; border: none; border-radius: 8px;
     }
-    #content hr { border: none; border-top: 1px solid #e0dbd0; margin: 12px 0; }
+    #content hr { border: none; border-top: 1px solid #ded8cc; margin: 12px 0; }
   </style>
 </head>
 <body>
@@ -94,15 +100,12 @@
         const doc = new DOMParser().parseFromString(data.html, 'text/html');
         doc.querySelectorAll('script, style, link').forEach(el => el.remove());
 
-        doc.querySelectorAll('td, th, table, img').forEach(el => {
+        doc.querySelectorAll('td, th, table, img, font').forEach(el => {
           el.removeAttribute('width');
           el.removeAttribute('height');
           el.removeAttribute('bgcolor');
-        });
-        doc.querySelectorAll('td, p, font').forEach(el => {
-          if (!el.querySelector('img, a, input') && el.textContent.replace(/[\s\u00A0\-]/g, '') === '') {
-            el.remove();
-          }
+          el.removeAttribute('size');
+          el.removeAttribute('face');
         });
 
         doc.querySelectorAll('img').forEach(img => {
@@ -117,14 +120,34 @@
           if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
           const abs = href.startsWith('http') ? href : (href.startsWith('/') ? BASE_DOMAIN + href : baseDir + href);
           if (/\.(jpg|jpeg|gif|png|pdf|djvu|zip|rar)$/i.test(abs)) {
-            a.href = abs;
-            a.target = '_blank';
+            a.href = abs; a.target = '_blank';
           } else if (abs.startsWith(BASE_DOMAIN)) {
             a.href = '#u=' + encodeURIComponent(abs);
           } else {
-            a.href = abs;
-            a.target = '_blank';
+            a.href = abs; a.target = '_blank';
           }
+        });
+
+        // Группируем строки таблиц вида [картинка + ссылка/описание] в единые карточки
+        doc.querySelectorAll('tr').forEach(tr => {
+          const imgs = Array.from(tr.querySelectorAll('img')).filter(i => !/(lw|pw|ln|pn)\.gif|yadro/i.test(i.src));
+          const links = Array.from(tr.querySelectorAll('a')).filter(a => a.textContent.trim().length > 0);
+          if (imgs.length === 1 && links.length >= 1 && tr.textContent.trim().length < 220) {
+            const card = doc.createElement('div');
+            card.className = 'catalog-card';
+            const body = doc.createElement('div');
+            body.className = 'catalog-card-body';
+            body.innerHTML = tr.innerHTML;
+            body.querySelectorAll('img').forEach(i => i.remove());
+            card.appendChild(imgs[0]);
+            card.appendChild(body);
+            card.setAttribute('onclick', "location.hash='" + links[0].getAttribute('href').replace(/^#/, '') + "'");
+            tr.replaceWith(card);
+          }
+        });
+
+        doc.querySelectorAll('td, p, font').forEach(el => {
+          if (!el.querySelector('img, a, input') && el.textContent.replace(/[\s\u00A0\-]/g, '') === '') el.remove();
         });
 
         contentEl.innerHTML = doc.body.innerHTML;
