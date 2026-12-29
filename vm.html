@@ -7,39 +7,71 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 12px;
-      background: #f7f5f0; color: #1a1a1a;
+      margin: 0; padding: 0;
+      background: #242220;
+      color: #1a1a1a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 16px; line-height: 1.5;
+    }
+    .phone-frame {
+      max-width: 430px; min-height: 100vh;
+      margin: 0 auto; background: #f7f5f0;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+      padding: 0 12px 24px;
     }
     .top-bar {
       position: sticky; top: 0; z-index: 100;
       display: flex; justify-content: space-between; align-items: center;
-      background: #1e1c1a; color: #fff; padding: 10px 14px;
-      margin: -12px -12px 14px; font-size: 14px;
+      background: #1e1c1a; color: #fff; padding: 12px 14px;
+      margin: 0 -12px 14px; font-size: 14px;
     }
     .top-bar a { color: #dfa338 !important; font-weight: 700; text-decoration: none; }
     #content table, #content tbody, #content tr, #content td, #content th {
       display: block !important; width: 100% !important; max-width: 100% !important;
-      height: auto !important; padding: 4px 0 !important; border: none !important;
+      height: auto !important; padding: 0 !important; margin: 0 !important;
+      border: none !important; background: transparent !important; text-align: left !important;
     }
-    #content img { max-width: 100% !important; height: auto !important; border-radius: 6px; }
+    #content br { display: none; }
+    #content p br, #content font br { display: inline; }
+    #content img {
+      max-width: 100% !important; height: auto !important;
+      border-radius: 8px; vertical-align: middle;
+    }
+    #content img[src*="lw.gif"], #content img[src*="pw.gif"],
+    #content img[src*="ln.gif"], #content img[src*="pn.gif"],
+    #content img[src*="yadro.ru"], #content img[src*="liveinternet"] { display: none !important; }
     #content font, #content p, #content div, #content span, #content li {
-      font-size: 16px !important; line-height: 1.5 !important; width: auto !important;
+      font-size: 16px !important; line-height: 1.45 !important; width: auto !important; color: #1a1a1a !important;
     }
-    #content a { color: #0b57d0 !important; text-decoration: none !important; display: inline-block; padding: 5px 0; }
-    #content hr { border: none; border-top: 1px solid #ddd; margin: 12px 0; }
+    #content a {
+      color: #0b57d0 !important; text-decoration: none !important;
+      display: block; background: #fff; padding: 10px 12px; margin: 6px 0;
+      border-radius: 10px; border: 1px solid #e5e0d5; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    #content a img { width: 44px !important; height: 44px !important; object-fit: cover; margin-right: 10px; }
+    #content form { display: flex; gap: 8px; margin: 10px 0 14px; }
+    #content input[type="text"] {
+      flex: 1; padding: 10px 12px; font-size: 16px;
+      border: 1px solid #ccc; border-radius: 8px; background: #fff;
+    }
+    #content input[type="submit"], #content button {
+      padding: 10px 16px; font-size: 15px; font-weight: 700;
+      background: #dfa338; color: #141210; border: none; border-radius: 8px;
+    }
+    #content hr { border: none; border-top: 1px solid #e0dbd0; margin: 12px 0; }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <a href="#u=" id="homeBtn">☰ Главная каталога</a>
-    <span id="status">Загрузка...</span>
+  <div class="phone-frame">
+    <div class="top-bar">
+      <a href="#u=" id="homeBtn">☰ Главная каталога</a>
+      <span id="status">Загрузка...</span>
+    </div>
+    <div id="content"></div>
   </div>
-  <div id="content"></div>
 
   <script>
-    // Вставьте сюда ссылку на ваш Google Apps Script (разбив через '+')
+    const GAS_ID = 'ВАШ_ID_СКРИПТА';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbxy_pFmOx_b9Osz2ECWb9dU056132O36ZIyZXhcFShLL_v0KF__hdt382dkTpZV9TibkA/exec';
     const BASE_DOMAIN = 'https://rw6ase.narod.ru';
 
@@ -62,7 +94,17 @@
         const doc = new DOMParser().parseFromString(data.html, 'text/html');
         doc.querySelectorAll('script, style, link').forEach(el => el.remove());
 
-        // Восстанавливаем пути к картинкам
+        doc.querySelectorAll('td, th, table, img').forEach(el => {
+          el.removeAttribute('width');
+          el.removeAttribute('height');
+          el.removeAttribute('bgcolor');
+        });
+        doc.querySelectorAll('td, p, font').forEach(el => {
+          if (!el.querySelector('img, a, input') && el.textContent.replace(/[\s\u00A0\-]/g, '') === '') {
+            el.remove();
+          }
+        });
+
         doc.querySelectorAll('img').forEach(img => {
           const src = img.getAttribute('src');
           if (src && !src.startsWith('http') && !src.startsWith('data:')) {
@@ -70,7 +112,6 @@
           }
         });
 
-        // Переписываем внутренние ссылки на #u=...
         doc.querySelectorAll('a').forEach(a => {
           const href = a.getAttribute('href');
           if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
