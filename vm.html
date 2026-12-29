@@ -1,62 +1,100 @@
-<?php
-$baseDomain = 'https://rw6ase.narod.ru';
-$targetUrl = isset($_GET['u']) ? $_GET['u'] : $baseDomain . '/';
-
-if (strpos($targetUrl, $baseDomain) !== 0) {
-    $targetUrl = $baseDomain . '/' . ltrim($targetUrl, '/');
-}
-
-$ch = curl_init($targetUrl);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_FOLLOWLOCATION => true,
-    CURLOPT_USERAGENT => 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36'
-]);
-$html = curl_exec($ch);
-$effectiveUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL) ?: $targetUrl;
-curl_close($ch);
-
-if (!$html) die('Не удалось загрузить страницу');
-
-// Определяем и приводим кодировку к UTF-8
-if (preg_match('/charset=["\']?windows-1251/i', $html)) {
-    $html = mb_convert_encoding($html, 'UTF-8', 'Windows-1251');
-    $html = preg_replace('/windows-1251/i', 'utf-8', $html);
-}
-
-// Базовый путь для картинок и скриптов
-$baseDir = preg_replace('#/[^/]*$#', '/', $effectiveUrl);
-$self = htmlspecialchars($_SERVER['PHP_SELF']);
-
-// Переписываем ссылки href так, чтобы навигация шла через наш скрипт
-$html = preg_replace_callback('/href=(["\'])([^"\'#]+)\1/i', function ($m) use ($baseDir, $baseDomain, $self) {
-    $href = trim($m[2]);
-    if (preg_match('/^(mailto:|javascript:|tel:)/i', $href)) return $m[0];
-    if (preg_match('/\.(jpg|jpeg|gif|png|pdf|djvu|zip|rar)$/i', $href)) {
-        $abs = (strpos($href, 'http') === 0) ? $href : $baseDir . ltrim($href, '/');
-        return 'href="' . $abs . '" target="_blank"';
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Музей техники XX века — Мобильная версия</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 12px;
+      background: #f7f5f0; color: #1a1a1a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px; line-height: 1.5;
     }
-    if (strpos($href, 'http') !== 0) {
-        $href = ($href[0] === '/') ? $baseDomain . $href : $baseDir . $href;
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e1c1a; color: #fff; padding: 10px 14px;
+      margin: -12px -12px 14px; font-size: 14px;
     }
-    if (strpos($href, $baseDomain) === 0) {
-        return 'href="' . $self . '?u=' . urlencode($href) . '"';
+    .top-bar a { color: #dfa338 !important; font-weight: 700; text-decoration: none; }
+    #content table, #content tbody, #content tr, #content td, #content th {
+      display: block !important; width: 100% !important; max-width: 100% !important;
+      height: auto !important; padding: 4px 0 !important; border: none !important;
     }
-    return $m[0];
-}, $html);
+    #content img { max-width: 100% !important; height: auto !important; border-radius: 6px; }
+    #content font, #content p, #content div, #content span, #content li {
+      font-size: 16px !important; line-height: 1.5 !important; width: auto !important;
+    }
+    #content a { color: #0b57d0 !important; text-decoration: none !important; display: inline-block; padding: 5px 0; }
+    #content hr { border: none; border-top: 1px solid #ddd; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="#u=" id="homeBtn">☰ Главная каталога</a>
+    <span id="status">Загрузка...</span>
+  </div>
+  <div id="content"></div>
 
-// Мобильные стили для чтения
-$mobileHead = '<base href="' . $baseDir . '">' .
-    '<meta name="viewport" content="width=device-width, initial-scale=1">' .
-    '<style>
-      body { margin: 0 !important; padding: 12px !important; background: #f7f5f0 !important; color: #1a1a1a !important; font-family: sans-serif !important; font-size: 16px !important; line-height: 1.5 !important; }
-      table, tbody, tr, td, th { display: block !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; height: auto !important; padding: 4px 0 !important; border: none !important; }
-      img { max-width: 100% !important; height: auto !important; border-radius: 6px; }
-      font, p, div, span, li { font-size: 16px !important; line-height: 1.5 !important; width: auto !important; }
-      a { color: #0b57d0 !important; text-decoration: none !important; display: inline-block; padding: 5px 0; }
-      hr { border: none; border-top: 1px solid #ddd; margin: 12px 0; }
-    </style>';
+  <script>
+    // Вставьте сюда ссылку на ваш Google Apps Script (разбив через '+')
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxy_pFmOx_b9Osz2ECWb9dU056132O36ZIyZXhcFShLL_v0KF__hdt382dkTpZV9TibkA/exec';
+    const BASE_DOMAIN = 'https://rw6ase.narod.ru';
 
-$html = preg_replace('/<head[^>]*>/i', '$0' . $mobileHead, $html, 1);
-header('Content-Type: text/html; charset=utf-8');
-echo $html;
+    const contentEl = document.getElementById('content');
+    const statusEl = document.getElementById('status');
+
+    function getTargetUrl() {
+      const hash = location.hash.replace(/^#u=/, '');
+      return hash ? decodeURIComponent(hash) : (BASE_DOMAIN + '/');
+    }
+
+    async function loadPage(targetUrl) {
+      statusEl.textContent = 'Загрузка...';
+      window.scrollTo(0, 0);
+      try {
+        const res = await fetch(GAS_URL + '?u=' + encodeURIComponent(targetUrl));
+        const data = await res.json();
+        const baseDir = targetUrl.replace(/\/[^\/]*$/, '/');
+
+        const doc = new DOMParser().parseFromString(data.html, 'text/html');
+        doc.querySelectorAll('script, style, link').forEach(el => el.remove());
+
+        // Восстанавливаем пути к картинкам
+        doc.querySelectorAll('img').forEach(img => {
+          const src = img.getAttribute('src');
+          if (src && !src.startsWith('http') && !src.startsWith('data:')) {
+            img.src = src.startsWith('/') ? (BASE_DOMAIN + src) : (baseDir + src);
+          }
+        });
+
+        // Переписываем внутренние ссылки на #u=...
+        doc.querySelectorAll('a').forEach(a => {
+          const href = a.getAttribute('href');
+          if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+          const abs = href.startsWith('http') ? href : (href.startsWith('/') ? BASE_DOMAIN + href : baseDir + href);
+          if (/\.(jpg|jpeg|gif|png|pdf|djvu|zip|rar)$/i.test(abs)) {
+            a.href = abs;
+            a.target = '_blank';
+          } else if (abs.startsWith(BASE_DOMAIN)) {
+            a.href = '#u=' + encodeURIComponent(abs);
+          } else {
+            a.href = abs;
+            a.target = '_blank';
+          }
+        });
+
+        contentEl.innerHTML = doc.body.innerHTML;
+        statusEl.textContent = 'Готово';
+      } catch (e) {
+        statusEl.textContent = 'Ошибка загрузки';
+      }
+    }
+
+    window.addEventListener('hashchange', () => loadPage(getTargetUrl()));
+    loadPage(getTargetUrl());
+  </script>
+</body>
+</html>
